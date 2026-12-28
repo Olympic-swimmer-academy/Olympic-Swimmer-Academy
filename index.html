@@ -2,926 +2,2355 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#071324" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="OSA Admin" />
-  <title>لوحة الإدارة — Olympic Swimmer Academy</title>
+  <title>Olympic Swimmer Academy | نظام إدارة الأكاديمية</title>
   <link rel="icon" type="image/jpeg" href="./logo.jpg" />
   <link rel="apple-touch-icon" href="./logo.jpg" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    };
+  </script>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #071324;
-      --card: #0e223d;
-      --card-2: #132d50;
-      --text: #f3f7fc;
-      --muted: #9fb4cf;
-      --accent: #00b4d8;
-      --accent-2: #0077b6;
-      --ok: #10b981;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       font-family: 'Cairo', sans-serif;
-      background: radial-gradient(circle at top, #102a4c 0%, var(--bg) 65%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px 14px 48px;
-      line-height: 1.55;
+      background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 45%, #f1f5f9 100%);
     }
-
-    .container { max-width: 1120px; margin: 0 auto; }
-
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding: 16px 20px;
-      background: linear-gradient(135deg, rgba(0, 180, 216, 0.18), rgba(0, 119, 182, 0.08));
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      margin-bottom: 18px;
+    html.dark body {
+      background: radial-gradient(circle at top, #102a4c 0%, #071324 65%);
+      color: #f3f7fc;
     }
-
-    .brand { display: flex; align-items: center; gap: 14px; }
-
-    .brand-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #fff;
-      border: 2px solid rgba(103, 232, 249, 0.55);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    .nav-active {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.45);
     }
-
-    h1 { font-size: 21px; font-weight: 800; }
-    .subtitle { color: var(--muted); font-size: 13px; }
-
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
     }
-
-    @media (max-width: 820px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    html.dark .glass-card {
+      background: rgba(14, 34, 61, 0.9);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #f3f7fc;
     }
-
-    .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px 16px;
+    html.dark .bg-white,
+    html.dark .bg-white\/80 {
+      background-color: #0e223d !important;
+      color: #f3f7fc;
+      border-color: rgba(255, 255, 255, 0.12) !important;
     }
-
-    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 24px; font-weight: 800; color: #67e8f9; }
-    .stat-card.warn .stat-val { color: #fcd34d; }
-    .stat-card.ok .stat-val { color: #6ee7b7; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/80 {
+      background-color: #132d50 !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(255, 255, 255, 0.1) !important;
     }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+    html.dark input:not([type="checkbox"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #071324 !important;
+      color: #f3f7fc !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
     }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-
-    @media (max-width: 820px) {
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f8fafc !important;
     }
-
-    @media (max-width: 560px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
     }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
     }
-
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 700;
+    @media print {
+      body * { visibility: hidden; }
+      body.print-card #id-card-printable,
+      body.print-card #id-card-printable * { visibility: visible; }
+      body.print-card #id-card-printable {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 360px;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 2px solid #0284c7 !important;
+      }
+      body.print-group #group-modal-printable,
+      body.print-group #group-modal-printable * { visibility: visible; }
+      body.print-group #group-modal-printable {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        max-height: none;
+        overflow: visible;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 16px !important;
+      }
+      .no-print { display: none !important; }
     }
-
-    .btn {
-      padding: 10px 15px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #fff;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .btn:hover { filter: brightness(1.08); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-ok { background: linear-gradient(135deg, #10b981, #059669); }
-    .btn-warn { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .btn-err { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-
-    .scan-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    .scan-bar input { flex: 1; min-width: 210px; }
-
-    #qrReader {
-      max-width: 340px;
-      margin: 12px auto 0;
-      border-radius: 12px;
-      overflow: hidden;
-      display: none;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #132d50;
-      border: 1px solid var(--accent);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      display: none;
-      z-index: 9999;
-      max-width: 92vw;
-      text-align: center;
-    }
-
-    .toast.ok { border-color: var(--ok); color: #a7f3d0; }
-    .toast.warn { border-color: var(--warn); color: #fde68a; }
-    .toast.err { border-color: var(--err); color: #fecaca; }
-
-    .table-wrap { overflow-x: auto; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 780px;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 10px 10px;
-      text-align: right;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    th { color: var(--muted); font-size: 12px; font-weight: 700; background: rgba(7, 19, 36, 0.45); }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .pill-ok { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .pill-err { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-
-    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 8, 18, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9000;
-    }
-
-    .modal {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      width: 100%;
-      max-width: 520px;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .empty { text-align: center; color: var(--muted); padding: 26px 10px; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header class="header">
-      <div class="brand">
-        <img src="./logo.jpg" alt="Olympic Swimmer Academy" class="brand-logo" />
+<body class="text-slate-800 min-h-screen transition-colors">
+
+  <!-- الشريط العلوي -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-sky-900/50 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <img src="./logo.jpg" alt="Olympic Swimmer Academy" class="w-11 h-11 rounded-2xl object-cover bg-white border border-sky-400/40 shadow-md" />
         <div>
-          <h1>لوحة إدارة Olympic Swimmer</h1>
-          <p class="subtitle">إدارة السباحين • الحضور بالـ QR • التجديدات • الفروع</p>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg md:text-xl font-extrabold tracking-tight">Olympic Swimmer Academy</h1>
+            <span class="text-[11px] bg-sky-500/20 text-sky-300 border border-sky-400/30 px-2 py-0.5 rounded-full font-bold">v2.11</span>
+          </div>
+          <p class="text-xs text-slate-300">إدارة الاشتراكات والحضور والمواعيد والمدربين والأتمتة</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="btn btn-ok" id="openAddBtn">+ سباح جديد</button>
-        <button class="btn btn-ghost" id="exportCsvBtn">تصدير CSV</button>
-        <button class="btn btn-ghost" id="refreshBtn">تحديث البيانات</button>
-      </div>
-    </header>
 
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">إجمالي السباحين</div>
-        <div class="stat-val" id="statTotal">0</div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span id="cloud-badge" class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700">
+          محلي
+        </span>
+        <label for="branchFilter" class="text-xs text-slate-300 font-semibold">الفرع:</label>
+        <select id="branchFilter" onchange="renderAll()" class="bg-slate-800 text-white border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-sky-400">
+          <option value="ALL">كل الفروع</option>
+        </select>
+        <button type="button" onclick="toggleDarkMode()" id="dark-mode-btn" title="تبديل الوضع الداكن" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-2 rounded-xl font-bold transition">
+          🌙 وضع داكن
+        </button>
       </div>
-      <div class="stat-card ok">
-        <div class="stat-label">حضور اليوم</div>
-        <div class="stat-val" id="statToday">0</div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6 no-print">
+
+    <!-- شريط التنقل بين الأقسام -->
+    <nav class="flex flex-wrap gap-2 bg-white/80 p-2 rounded-2xl border border-slate-200/80 shadow-sm">
+      <button id="tab-btn-dashboard" onclick="switchTab('dashboard')" class="nav-active px-4 py-2.5 rounded-xl text-sm font-bold transition">لوحة التحكم</button>
+      <button id="tab-btn-schedules" onclick="switchTab('schedules')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">المواعيد والمجموعات</button>
+      <button id="tab-btn-coaches" onclick="switchTab('coaches')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">المدربين</button>
+      <button id="tab-btn-attendance" onclick="switchTab('attendance')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">تسجيل الحضور (QR / باركود)</button>
+      <button id="tab-btn-swimmers" onclick="switchTab('swimmers')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">السباحين والاشتراكات</button>
+      <button id="tab-btn-automation" onclick="switchTab('automation')" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">الأتمتة والواتساب والنسخ الاحتياطي</button>
+    </nav>
+
+    <!-- إشعار عائم -->
+    <div id="toast" class="hidden fixed bottom-5 left-5 z-50 px-5 py-3.5 rounded-2xl shadow-2xl text-white font-bold text-sm transition-all"></div>
+
+    <!-- 1. لوحة التحكم -->
+    <section id="tab-dashboard" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card rounded-2xl p-5 shadow-sm border-r-4 border-r-sky-500">
+          <p class="text-xs font-bold text-slate-500">إجمالي السباحين</p>
+          <p id="kpi-swimmers" class="text-3xl font-extrabold text-slate-900 mt-1.5">0</p>
+          <p class="text-xs text-slate-400 mt-1">السباحون المسجلون بالفرع المحدد</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 shadow-sm border-r-4 border-r-emerald-500">
+          <p class="text-xs font-bold text-slate-500">حضور اليوم</p>
+          <p id="kpi-today" class="text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
+          <p class="text-xs text-slate-400 mt-1">تسجيلات حضور مؤكدة اليوم</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 shadow-sm border-r-4 border-r-teal-500">
+          <p class="text-xs font-bold text-slate-500">إجمالي المدفوع (الاشتراكات)</p>
+          <p id="kpi-paid" class="text-3xl font-extrabold text-teal-600 mt-1.5">0 ج.م</p>
+          <p class="text-xs text-slate-400 mt-1">إجمالي المبالغ المحصلة فعلياً</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 shadow-sm border-r-4 border-r-amber-500">
+          <p class="text-xs font-bold text-slate-500">حصص قاربت على الانتهاء (≤ 2)</p>
+          <p id="kpi-low" class="text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
+          <p class="text-xs text-slate-400 mt-1">يحتاجون لتجديد الاشتراك قريباً</p>
+        </div>
       </div>
-      <div class="stat-card warn">
-        <div class="stat-label">قرب الانتهاء (≤ حصتين)</div>
-        <div class="stat-val" id="statExpiring">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">إجمالي المحصّل (المعروض)</div>
-        <div class="stat-val" id="statPaid">0 ج.م</div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-5 shadow-sm lg:col-span-2">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-extrabold text-slate-900">آخر عمليات الحضور</h2>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="exportAttendanceCSV()" class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3 py-1 rounded-full font-bold transition">تصدير كشف الحضور</button>
+              <span class="text-xs bg-sky-50 text-sky-700 px-3 py-1 rounded-full font-bold">مباشر</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100/80 text-slate-600 text-xs">
+                <tr>
+                  <th class="p-3 rounded-r-xl">السباح</th>
+                  <th class="p-3">الكود</th>
+                  <th class="p-3">الفرع</th>
+                  <th class="p-3">الوقت</th>
+                  <th class="p-3 rounded-l-xl">المتبقي</th>
+                </tr>
+              </thead>
+              <tbody id="recent-attendance-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-extrabold text-slate-900 mb-3">تنبيهات التجديد والإيصالات</h2>
+          <div id="alerts-list" class="space-y-3 text-sm"></div>
+        </div>
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-title">
-        <span>تسجيل حضور سريع بالكود أو الكاميرا (QR)</span>
-        <button class="btn btn-sm btn-ghost" id="toggleScanBtn">فتح الكاميرا</button>
+    <!-- 2. المواعيد والمجموعات -->
+    <section id="tab-schedules" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-slate-900">إضافة ميعاد أو مجموعة جديدة</h2>
+        <form onsubmit="addSchedule(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <select id="sch-section" required class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white">
+            <option value="المدارس">المدارس</option>
+            <option value="الحرة">الحرة</option>
+            <option value="الزعانف">الزعانف</option>
+            <option value="التجهيزي الزعانف">التجهيزي الزعانف</option>
+            <option value="الكبار">الكبار</option>
+            <option value="السيدات">السيدات</option>
+            <option value="استارات">استارات</option>
+          </select>
+          <input id="sch-name" type="text" required placeholder="اسم المجموعة (مثال: مدارس الساعة 3:00)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sch-days" type="text" required placeholder="الأيام (مثال: الجمعة والسبت)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sch-time" type="text" required placeholder="الساعة (مثال: 3:00 م)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <select id="sch-branch" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white"></select>
+          <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-2.5 rounded-xl shadow transition text-sm">
+            + إضافة الميعاد إلى جدول الأكاديمية
+          </button>
+        </form>
       </div>
-      <div class="scan-bar">
-        <input type="text" id="quickCodeInput" placeholder="اكتب كود السباح أو امسحه بقارئ الباركود (مثال: OSA-1)" />
-        <button class="btn btn-ok" id="quickCheckInBtn">تسجيل حضور الآن</button>
-      </div>
-      <div id="qrReader"></div>
+
+      <div id="schedules-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
     </section>
 
-    <section class="card">
-      <div class="card-title">
-        <span>البحث والفلترة الذكية</span>
-        <button class="btn btn-sm btn-warn" id="filterExpiringBtn">فلتر قرب الانتهاء (≤ حصتين)</button>
+    <!-- 3. المدربين -->
+    <section id="tab-coaches" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">إضافة مدرب وتحديد مواعيد نزوله</h2>
+          <p class="text-xs text-slate-500 mt-1">اختر المواعيد والمجموعات اللي بينزل فيها الكابتن عشان يظهر اسمه في هذه المجموعات فقط وتظهر تقسيمته جواها.</p>
+        </div>
+
+        <form onsubmit="addCoach(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="coach-name" type="text" required placeholder="اسم الكابتن (مثال: كابتن يوسف محمد)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+            <input id="coach-phone" type="text" placeholder="رقم التليفون (اختياري)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+            <select id="coach-branch" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white"></select>
+          </div>
+
+          <div>
+            <p class="text-xs font-extrabold text-slate-700 mb-2">المواعيد والمجموعات التي ينزل بها الكابتن:</p>
+            <div id="coach-schedules-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-6 py-2.5 rounded-xl shadow transition text-sm">
+            + حفظ المدرب ومواعيده
+          </button>
+        </form>
       </div>
-      <div class="grid-4">
-        <div>
-          <label for="searchInput">بحث بالاسم أو الكود أو الهاتف</label>
-          <input type="text" id="searchInput" placeholder="ابحث..." />
+
+      <div id="coaches-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 4. تسجيل الحضور -->
+    <section id="tab-attendance" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">مسح الكود أو الباركود</h2>
+            <p class="text-xs text-slate-500 mt-1">مرّر جهاز الباركود أو اكتب كود السباح واضغط Enter لتسجيل الحضور وخصم حصة تلقائياً.</p>
+          </div>
+
+          <form onsubmit="handleAttendanceSubmit(event)" class="flex gap-2">
+            <input id="scan-code-input" type="text" required placeholder="أدخل الكود مثل: OSA-101"
+              class="flex-1 border-2 border-slate-200 focus:border-sky-500 rounded-xl px-4 py-3 text-base font-bold outline-none transition" />
+            <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-6 py-3 rounded-xl shadow transition">
+              تسجيل
+            </button>
+          </form>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-600">مسح QR عبر الكاميرا:</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="startCameraScanner()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl transition">تشغيل الكاميرا</button>
+              <button type="button" onclick="stopCameraScanner()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3.5 py-2 rounded-xl transition">إيقاف</button>
+            </div>
+          </div>
+
+          <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-950/5"></div>
+          <div id="scan-feedback" class="hidden p-4 rounded-2xl border text-sm"></div>
         </div>
-        <div>
-          <label for="branchFilter">الفرع</label>
-          <select id="branchFilter"><option value="">كل الفروع</option></select>
-        </div>
-        <div>
-          <label for="divisionFilter">القسم / المجموعة</label>
-          <select id="divisionFilter"><option value="">كل الأقسام</option></select>
-        </div>
-        <div>
-          <label for="coachFilter">الكابتن / المدرب</label>
-          <select id="coachFilter"><option value="">كل المدربين</option></select>
+
+        <div class="glass-card rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-extrabold text-slate-900">سجل الحضور الكامل</h2>
+            <button type="button" onclick="exportAttendanceCSV()" class="text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold px-3.5 py-2 rounded-xl transition">تصدير كشف الحضور</button>
+          </div>
+          <div class="overflow-x-auto max-h-[430px]">
+            <table class="w-full text-sm text-right">
+              <thead class="bg-slate-100 text-slate-600 text-xs sticky top-0">
+                <tr>
+                  <th class="p-3">التاريخ</th>
+                  <th class="p-3">الوقت</th>
+                  <th class="p-3">السباح</th>
+                  <th class="p-3">الفرع</th>
+                </tr>
+              </thead>
+              <tbody id="full-attendance-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-title">
-        <span>قائمة السباحين</span>
-        <span class="subtitle" id="listCountLabel">0 سباح</span>
+    <!-- 5. السباحين والاشتراكات -->
+    <section id="tab-swimmers" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-slate-900">إضافة سباح واشتراك جديد</h2>
+          <div class="flex gap-2">
+            <input id="new-branch-name" type="text" placeholder="اسم فرع جديد..." class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs outline-none focus:border-sky-500" />
+            <button type="button" onclick="addBranch()" class="text-xs bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold px-3 py-1.5 rounded-xl transition">+ إضافة فرع</button>
+          </div>
+        </div>
+
+        <form onsubmit="addSwimmer(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <input id="sw-name" type="text" required placeholder="اسم السباح الكامل" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sw-phone" type="text" required placeholder="رقم واتساب ولي الأمر (مثال: 2010...)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <select id="sw-branch" required class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white"></select>
+
+          <div>
+            <label for="sw-category" class="block text-[11px] font-bold text-slate-500 mb-1">القسم</label>
+            <select id="sw-category" onchange="syncScheduleSelect()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white font-bold">
+              <option value="المدارس">المدارس</option>
+              <option value="الحرة">الحرة</option>
+              <option value="الزعانف">الزعانف</option>
+              <option value="التجهيزي الزعانف">التجهيزي الزعانف</option>
+              <option value="الكبار">الكبار</option>
+              <option value="السيدات">السيدات</option>
+              <option value="استارات">استارات</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="sw-schedule" class="block text-[11px] font-bold text-slate-500 mb-1">الميعاد والمجموعة</label>
+            <select id="sw-schedule" onchange="syncCoachSelect()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white font-semibold"></select>
+          </div>
+
+          <div>
+            <label for="sw-coach" class="block text-[11px] font-bold text-slate-500 mb-1">الكابتن / المدرب</label>
+            <select id="sw-coach" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white font-bold text-sky-900"></select>
+          </div>
+
+          <input id="sw-code" type="text" required placeholder="كود الباركود / QR (مثال: OSA-105)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sw-receipt" type="text" placeholder="رقم الإيصال (اتركه فارغاً لو لم يدفع إيصال)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sw-sessions" type="number" min="1" value="8" required placeholder="عدد الحصص" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sw-paid" type="number" min="0" value="0" placeholder="المدفوع (ج.م)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <input id="sw-note" type="text" placeholder="ملاحظة الكابتن (تظهر في بوابة السباح)" class="sm:col-span-2 lg:col-span-2 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
+          <button type="submit" class="sm:col-span-2 lg:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl shadow transition">
+            حفظ السباح والاشتراك
+          </button>
+        </form>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
+
+      <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-extrabold text-slate-900">دليل السباحين والاشتراكات</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="expiring-filter-btn" onclick="toggleExpiringFilter()" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold px-3.5 py-2 rounded-xl transition">
+              قرب انتهاء الاشتراك (≤ 2)
+            </button>
+            <input id="search-swimmer" oninput="renderSwimmersTable()" type="text" placeholder="بحث بالاسم أو الكود أو الإيصال أو الكابتن..." class="border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500 w-64" />
+            <button type="button" onclick="exportSwimmersCSV()" class="text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl transition">تصدير CSV</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-100 text-slate-600 text-xs">
+              <tr>
+                <th class="p-3 rounded-r-xl">الكود</th>
+                <th class="p-3">رقم الإيصال</th>
+                <th class="p-3">السباح وملاحظة الكابتن</th>
+                <th class="p-3">الكابتن</th>
+                <th class="p-3">القسم</th>
+                <th class="p-3">الميعاد / المجموعة</th>
+                <th class="p-3">الفرع</th>
+                <th class="p-3">ولي الأمر</th>
+                <th class="p-3">الحصص المتبقية</th>
+                <th class="p-3">المدفوع</th>
+                <th class="p-3 rounded-l-xl">إجراءات سريعة</th>
+              </tr>
+            </thead>
+            <tbody id="swimmers-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. الأتمتة والواتساب والنسخ الاحتياطي -->
+    <section id="tab-automation" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900">إعدادات n8n وقوالب الواتساب</h2>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            المتغيرات المتاحة داخل القوالب: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{name}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{code}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{branch}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{remaining}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{paid}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{date}</code>.
+          </p>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رابط Webhook في n8n</label>
+            <input id="n8n-webhook-url" type="url" dir="ltr" placeholder="https://n8n.example.com/webhook/osa-attendance"
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 text-left" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">قالب تأكيد الحضور</label>
+            <textarea id="tpl-attendance" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه قرب انتهاء الحصص (≤ 2)</label>
+            <textarea id="tpl-low" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه عدم تسجيل إيصال</label>
+            <textarea id="tpl-no-receipt" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <div>
+              <p class="text-xs font-extrabold text-slate-800">تفعيل الإرسال التلقائي عند الحضور</p>
+              <p class="text-[11px] text-slate-500">إرسال النص المجهز وبيانات السباح إلى n8n فوراً</p>
+            </div>
+            <input id="n8n-enabled" type="checkbox" class="w-5 h-5 accent-sky-600 rounded cursor-pointer" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="saveAutomationSettings()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm shadow transition">حفظ القوالب والإعدادات</button>
+            <button onclick="sendTestWebhook()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">إرسال اختبار</button>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="glass-card rounded-2xl p-6 shadow-sm space-y-3 border-r-4 border-r-teal-500">
+            <h2 class="text-lg font-extrabold text-slate-900">النسخة الاحتياطية والاستعادة (JSON)</h2>
+            <p class="text-xs text-slate-500">احتفظ بنسخة كاملة من بيانات الفروع والمواعيد والمدربين والسباحين وسجل الحضور والإعدادات على جهازك، أو استعدها في أي وقت.</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="exportBackupJSON()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition">
+                تحميل نسخة احتياطية (JSON)
+              </button>
+              <label class="cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold px-4 py-2.5 rounded-xl text-xs transition inline-flex items-center">
+                استعادة من ملف JSON
+                <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-slate-900">المزامنة السحابية (Supabase)</h2>
+              <span id="cloud-status-detail" class="text-xs font-bold text-slate-500">غير مفعلة</span>
+            </div>
+            <p class="text-xs text-slate-500">أدخل Project URL ومفتاح anon/publishable من Supabase لمزامنة البيانات بين اللاب توب والتليفون.</p>
+            <input id="sb-url" type="url" dir="ltr" placeholder="https://your-project.supabase.co"
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500 text-left" />
+            <input id="sb-key" type="password" dir="ltr" placeholder="Supabase Anon / Publishable Key"
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500 text-left" />
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="saveCloudSettings()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition">حفظ وربط قاعدة البيانات</button>
+              <button onclick="syncToCloud()" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold px-4 py-2 rounded-xl text-xs transition">مزامنة الآن</button>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 shadow-sm space-y-3">
+            <h2 class="text-base font-extrabold text-slate-900">سجل إشعارات الأتمتة</h2>
+            <div id="automation-logs" class="space-y-2.5 max-h-[220px] overflow-y-auto text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة تجديد اشتراك السباح وملاحظة الكابتن -->
+  <div id="renew-swimmer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">تجديد اشتراك السباح</h3>
+          <p id="renew-sw-label" class="text-xs text-sky-700 font-bold mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeRenewModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">إغلاق</button>
+      </div>
+
+      <form onsubmit="submitRenewModal(event)" class="space-y-3">
+        <input id="renew-sw-id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="renew-add-sessions" class="block text-[11px] font-bold text-slate-600 mb-1">عدد الحصص المضافة</label>
+            <input id="renew-add-sessions" type="number" min="1" value="8" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label for="renew-paid-amount" class="block text-[11px] font-bold text-slate-600 mb-1">مبلغ التجديد المدفوع (ج.م)</label>
+            <input id="renew-paid-amount" type="number" min="0" value="0" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div>
+          <label for="renew-receipt-no" class="block text-[11px] font-bold text-slate-600 mb-1">رقم الإيصال الجديد</label>
+          <input id="renew-receipt-no" type="text" placeholder="اتركه فارغاً إذا لم يصدر إيصال" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label for="renew-coach-note" class="block text-[11px] font-bold text-slate-600 mb-1">ملاحظة الكابتن (تظهر للسباح في البوابة)</label>
+          <textarea id="renew-coach-note" rows="2" placeholder="اكتب ملاحظة للكابتن أو ولي الأمر..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500"></textarea>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 rounded-xl shadow transition text-sm">
+            تأكيد التجديد وحفظ الملاحظة
+          </button>
+          <button type="button" onclick="closeRenewModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl transition text-sm">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل بيانات المدرب ومواعيده -->
+  <div id="edit-coach-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-2xl w-full shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">تعديل بيانات ومواعيد المدرب</h3>
+          <p class="text-xs text-slate-500">عدّل اسم الكابتن أو الفرع أو المواعيد والمجموعات التي ينزل بها.</p>
+        </div>
+        <button onclick="closeEditCoachModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">إغلاق</button>
+      </div>
+
+      <form onsubmit="saveEditedCoach(event)" class="space-y-4">
+        <input id="edit-coach-id" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="edit-coach-name" class="block text-[11px] font-bold text-slate-600 mb-1">اسم الكابتن</label>
+            <input id="edit-coach-name" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label for="edit-coach-phone" class="block text-[11px] font-bold text-slate-600 mb-1">رقم التليفون</label>
+            <input id="edit-coach-phone" type="text" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+          </div>
+          <div>
+            <label for="edit-coach-branch" class="block text-[11px] font-bold text-slate-600 mb-1">الفرع</label>
+            <select id="edit-coach-branch" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white"></select>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-extrabold text-slate-700 mb-2">المواعيد والمجموعات التي ينزل بها الكابتن:</p>
+          <div id="edit-coach-schedules-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-2.5 rounded-xl shadow transition text-sm">
+            حفظ تعديلات المدرب
+          </button>
+          <button type="button" onclick="closeEditCoachModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl transition text-sm">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تعديل بيانات السباح والاشتراك -->
+  <div id="edit-swimmer-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-6 max-w-2xl w-full shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">تعديل بيانات السباح والاشتراك</h3>
+          <p class="text-xs text-slate-500">عدّل أي بيانات تم تسجيلها بالخطأ ثم اضغط حفظ التعديلات.</p>
+        </div>
+        <button onclick="closeEditSwimmerModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">إغلاق</button>
+      </div>
+
+      <form onsubmit="saveEditedSwimmer(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="edit-sw-id" type="hidden" />
+
+        <div>
+          <label for="edit-sw-name" class="block text-[11px] font-bold text-slate-600 mb-1">اسم السباح</label>
+          <input id="edit-sw-name" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label for="edit-sw-phone" class="block text-[11px] font-bold text-slate-600 mb-1">رقم واتساب / تليفون ولي الأمر</label>
+          <input id="edit-sw-phone" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label for="edit-sw-code" class="block text-[11px] font-bold text-slate-600 mb-1">كود الباركود / QR</label>
+          <input id="edit-sw-code" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono font-bold outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label for="edit-sw-receipt" class="block text-[11px] font-bold text-slate-600 mb-1">رقم الإيصال</label>
+          <input id="edit-sw-receipt" type="text" placeholder="اتركه فارغاً لو لم يدفع إيصال" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label for="edit-sw-branch" class="block text-[11px] font-bold text-slate-600 mb-1">الفرع</label>
+          <select id="edit-sw-branch" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white"></select>
+        </div>
+
+        <div>
+          <label for="edit-sw-category" class="block text-[11px] font-bold text-slate-600 mb-1">القسم</label>
+          <select id="edit-sw-category" onchange="syncEditScheduleSelect()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white font-bold">
+            <option value="المدارس">المدارس</option>
+            <option value="الحرة">الحرة</option>
+            <option value="الزعانف">الزعانف</option>
+            <option value="التجهيزي الزعانف">التجهيزي الزعانف</option>
+            <option value="الكبار">الكبار</option>
+            <option value="السيدات">السيدات</option>
+            <option value="استارات">استارات</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="edit-sw-schedule" class="block text-[11px] font-bold text-slate-600 mb-1">الميعاد والمجموعة</label>
+          <select id="edit-sw-schedule" onchange="syncEditCoachSelect()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white font-semibold"></select>
+        </div>
+
+        <div>
+          <label for="edit-sw-coach" class="block text-[11px] font-bold text-slate-600 mb-1">الكابتن / المدرب</label>
+          <select id="edit-sw-coach" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white font-bold text-sky-900"></select>
+        </div>
+
+        <div>
+          <label for="edit-sw-remaining" class="block text-[11px] font-bold text-slate-600 mb-1">الحصص المتبقية</label>
+          <input id="edit-sw-remaining" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+
+        <div>
+          <label for="edit-sw-total" class="block text-[11px] font-bold text-slate-600 mb-1">إجمالي الحصص</label>
+          <input id="edit-sw-total" type="number" min="1" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="edit-sw-paid" class="block text-[11px] font-bold text-slate-600 mb-1">المبلغ المدفوع (ج.م)</label>
+          <input id="edit-sw-paid" type="number" min="0" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="edit-sw-note" class="block text-[11px] font-bold text-slate-600 mb-1">ملاحظة الكابتن (تظهر في بوابة السباح)</label>
+          <textarea id="edit-sw-note" rows="2" placeholder="اكتب ملاحظة الكابتن للسباح..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500"></textarea>
+        </div>
+
+        <div class="sm:col-span-2 flex gap-2 pt-2">
+          <button type="submit" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-extrabold py-2.5 rounded-xl shadow transition text-sm">
+            حفظ التعديلات
+          </button>
+          <button type="button" onclick="closeEditSwimmerModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl transition text-sm">
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل المجموعة وتقسيمة المدربين والإيصالات -->
+  <div id="group-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="group-modal-printable" class="bg-white rounded-3xl p-6 max-w-4xl w-full shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <span id="gm-section" class="text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-100 px-2.5 py-0.5 rounded-full"></span>
+          <h3 id="gm-title" class="text-xl font-extrabold text-slate-900 mt-1.5"></h3>
+          <p id="gm-meta" class="text-xs text-slate-500 font-semibold mt-0.5"></p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button onclick="printGroupSheet()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow transition">طباعة كشف المجموعة</button>
+          <button onclick="closeGroupModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">إغلاق</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-4">
+          <p class="text-xs font-bold text-sky-800">توتال السباحين</p>
+          <p id="gm-total-swimmers" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4">
+          <p class="text-xs font-bold text-emerald-800">دافعين إيصال</p>
+          <p id="gm-paid-receipts" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-4">
+          <p class="text-xs font-bold text-amber-800">غير دافعين إيصال</p>
+          <p id="gm-unpaid-receipts" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+        </div>
+        <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-4">
+          <p class="text-xs font-bold text-teal-800">توتال مبلغ المجموعة</p>
+          <p id="gm-total-amount" class="text-2xl font-extrabold text-teal-700 mt-1">0 ج.م</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-extrabold text-slate-900">تقسيم السباحين حسب الكابتن في هذه المجموعة</h4>
+          <select id="gm-coach-filter" onchange="renderGroupModalSwimmers()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-bold bg-white outline-none focus:border-sky-500 no-print">
+            <option value="ALL">عرض كل السباحين</option>
+          </select>
+        </div>
+        <div id="gm-coaches-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-right">
+          <thead class="bg-slate-100 text-slate-600 text-xs">
             <tr>
-              <th>الكود</th>
-              <th>السباح</th>
-              <th>الفرع / القسم</th>
-              <th>الكابتن</th>
-              <th>المتبقي</th>
-              <th>المدفوع / الإيصال</th>
-              <th>إجراءات</th>
+              <th class="p-3 rounded-r-xl">السباح</th>
+              <th class="p-3">الكابتن</th>
+              <th class="p-3">رقم الإيصال</th>
+              <th class="p-3">تليفون ولي الأمر</th>
+              <th class="p-3">المبلغ المدفوع</th>
+              <th class="p-3 rounded-l-xl no-print">تحديث سريع</th>
             </tr>
           </thead>
-          <tbody id="swimmersTbody">
-            <tr><td colspan="7" class="empty">جاري تحميل البيانات من Supabase...</td></tr>
-          </tbody>
+          <tbody id="gm-table-body" class="divide-y divide-slate-100"></tbody>
         </table>
       </div>
-    </section>
-  </div>
-
-  <!-- Modal Add/Edit Swimmer -->
-  <div class="modal-backdrop" id="swimmerModal">
-    <div class="modal">
-      <h2 id="swimmerModalTitle" style="font-size:18px;margin-bottom:14px;">إضافة سباح جديد</h2>
-      <form id="swimmerForm">
-        <input type="hidden" id="editId" />
-        <div class="grid-2">
-          <div>
-            <label>الاسم بالكامل *</label>
-            <input type="text" id="fName" required />
-          </div>
-          <div>
-            <label>كود السباح *</label>
-            <input type="text" id="fCode" required placeholder="مثال: OSA-12" />
-          </div>
-          <div>
-            <label>رقم الهاتف</label>
-            <input type="text" id="fPhone" />
-          </div>
-          <div>
-            <label>الفرع</label>
-            <input type="text" id="fBranch" placeholder="نادي 6 أكتوبر / مركز شباب ثالث" />
-          </div>
-          <div>
-            <label>القسم / المجموعة</label>
-            <input type="text" id="fDivision" placeholder="المدارس / الحرة / الزعانف..." />
-          </div>
-          <div>
-            <label>الكابتن</label>
-            <input type="text" id="fCoach" placeholder="كابتن حسام" />
-          </div>
-          <div>
-            <label>إجمالي حصص الباقة</label>
-            <input type="number" id="fTotalSessions" min="0" value="8" />
-          </div>
-          <div>
-            <label>الحصص المتبقية</label>
-            <input type="number" id="fRemaining" min="0" value="8" />
-          </div>
-          <div>
-            <label>المبلغ المدفوع (ج.م)</label>
-            <input type="number" id="fPaid" min="0" value="0" />
-          </div>
-          <div>
-            <label>رقم الإيصال</label>
-            <input type="text" id="fReceipt" />
-          </div>
-        </div>
-        <div style="margin-top:10px;">
-          <label>ملاحظة الكابتن (تظهر في بوابة ولي الأمر)</label>
-          <textarea id="fNote" rows="2" placeholder="اكتب أي ملاحظة أو توجيه للسباح..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" onclick="closeModal('swimmerModal')">إلغاء</button>
-          <button type="submit" class="btn btn-ok">حفظ البيانات</button>
-        </div>
-      </form>
     </div>
   </div>
 
-  <!-- Modal Renew -->
-  <div class="modal-backdrop" id="renewModal">
-    <div class="modal">
-      <h2 style="font-size:18px;margin-bottom:6px;">تجديد اشتراك سباح</h2>
-      <p class="subtitle" id="renewSwimmerLabel" style="margin-bottom:14px;"></p>
-      <form id="renewForm">
-        <input type="hidden" id="renewId" />
-        <div class="grid-2">
-          <div>
-            <label>عدد الحصص الجديدة</label>
-            <input type="number" id="rSessions" min="1" value="8" required />
-          </div>
-          <div>
-            <label>المبلغ المدفوع (ج.م)</label>
-            <input type="number" id="rPaid" min="0" required />
-          </div>
-          <div style="grid-column: 1 / -1;">
-            <label>رقم الإيصال الجديد</label>
-            <input type="text" id="rReceipt" placeholder="مثال: 1045" />
-          </div>
+  <!-- نافذة كارت QR / باركود السباح -->
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="id-card-printable" class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-slate-200 text-center space-y-4">
+      <div class="bg-gradient-to-r from-sky-700 to-cyan-600 text-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+        <img src="./logo.jpg" alt="Olympic Swimmer Academy" class="w-10 h-10 rounded-xl object-cover bg-white" />
+        <div class="text-right flex-1">
+          <p class="text-[11px] uppercase tracking-wider opacity-90 font-bold">بطاقة عضو أكاديمية</p>
+          <h3 class="text-base font-extrabold mt-0.5">Olympic Swimmer Academy</h3>
         </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" onclick="closeModal('renewModal')">إلغاء</button>
-          <button type="submit" class="btn btn-ok">تأكيد التجديد</button>
-        </div>
-      </form>
+      </div>
+
+      <div class="space-y-1">
+        <p id="card-name" class="text-xl font-extrabold text-slate-900"></p>
+        <p id="card-branch" class="text-xs font-bold text-sky-700"></p>
+        <p id="card-schedule" class="text-xs font-semibold text-slate-600"></p>
+        <p id="card-coach" class="text-xs font-bold text-emerald-700"></p>
+        <p id="card-category" class="text-xs text-slate-500"></p>
+      </div>
+
+      <div id="card-qr-box" class="flex justify-center py-2"></div>
+      <p id="card-code" class="font-mono text-sm font-extrabold tracking-widest text-slate-800 bg-slate-100 py-1.5 px-4 rounded-xl inline-block"></p>
+
+      <div class="flex gap-2 pt-2 no-print">
+        <button onclick="printIdCard()" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition">طباعة الكارت</button>
+        <button onclick="closeQrModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs transition">إغلاق</button>
+      </div>
     </div>
   </div>
-
-  <div class="toast" id="toast"></div>
 
   <script>
-    const SUPABASE_URL = 'https://adersxizhlcpupzihlor.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_8G7NbhUx3HJaPSFvcBj5FA_w4pIQBAK';
-    const FILTER_STORE_KEY = 'osa_admin_filters_v1';
+    const STORAGE_KEY = 'osa_academy_v2_11_state';
+    const DARK_MODE_KEY = 'osa_admin_dark_mode';
 
-    let swimmers = [];
-    let todayAttendanceCount = 0;
-    let expiringOnly = false;
-    let html5Qr = null;
-    let scanning = false;
+    function applyDarkMode(isDark) {
+      document.documentElement.classList.toggle('dark', Boolean(isDark));
+      const btn = document.getElementById('dark-mode-btn');
+      if (btn) {
+        btn.textContent = isDark ? '☀️ وضع فاتح' : '🌙 وضع داكن';
+      }
+    }
 
-    const headers = {
-      'Content-Type': 'application/json',
-      'apikey': SUPABASE_KEY,
-      'Authorization': `Bearer ${SUPABASE_KEY}`
+    function toggleDarkMode() {
+      const next = !document.documentElement.classList.contains('dark');
+      localStorage.setItem(DARK_MODE_KEY, next ? '1' : '0');
+      applyDarkMode(next);
+    }
+
+    applyDarkMode(localStorage.getItem(DARK_MODE_KEY) === '1');
+
+    const defaultSchedules = [
+      { id: 'sch-1', section: 'المدارس', name: 'الجمعة والسبت — الساعة 3:00', days: 'الجمعة والسبت', time: '3:00 م', branchId: 'ALL' },
+      { id: 'sch-2', section: 'المدارس', name: 'الجمعة والسبت — الساعة 4:00', days: 'الجمعة والسبت', time: '4:00 م', branchId: 'ALL' },
+      { id: 'sch-3', section: 'المدارس', name: 'الجمعة والسبت — الساعة 5:00', days: 'الجمعة والسبت', time: '5:00 م', branchId: 'ALL' },
+      { id: 'sch-4', section: 'المدارس', name: 'الأحد والخميس — الساعة 5:00', days: 'الأحد والخميس', time: '5:00 م', branchId: 'ALL' },
+      { id: 'sch-5', section: 'الحرة', name: 'مجموعة الحرة', days: 'الخميس والجمعة والسبت والأحد', time: '8:00 م', branchId: 'ALL' },
+      { id: 'sch-6', section: 'الزعانف', name: 'مجموعة الزعانف', days: 'الخميس والجمعة والسبت والأحد', time: '8:00 م', branchId: 'ALL' },
+      { id: 'sch-7', section: 'التجهيزي الزعانف', name: 'مجموعة التجهيزي الزعانف', days: 'الجمعة والسبت', time: '7:00 م', branchId: 'ALL' },
+      { id: 'sch-8', section: 'الكبار', name: 'مجموعة الكبار', days: 'الخميس والجمعة والسبت والأحد', time: '7:00 م', branchId: 'ALL' },
+      { id: 'sch-9', section: 'السيدات', name: 'مجموعة السيدات — الجمعة 8:00 ص', days: 'الجمعة', time: '8:00 ص', branchId: 'ALL' },
+      { id: 'sch-10', section: 'استارات', name: 'استارات — ستار وان (Star 1)', days: 'الجمعة والسبت', time: '5:00 م', branchId: 'ALL' },
+      { id: 'sch-11', section: 'استارات', name: 'استارات — ستار تو (Star 2)', days: 'الجمعة والسبت', time: '6:00 م', branchId: 'ALL' },
+      { id: 'sch-12', section: 'استارات', name: 'استارات — ستار 3 و 4 (Star 3 & 4)', days: 'الجمعة', time: '7:00 م', branchId: 'ALL' }
+    ];
+
+    const defaultCoaches = [
+      {
+        id: 'coach-youssef',
+        name: 'كابتن يوسف محمد',
+        phone: '',
+        branchId: 'ALL',
+        scheduleIds: ['sch-1', 'sch-2', 'sch-3', 'sch-4']
+      }
+    ];
+
+    const defaultState = {
+      branches: [
+        { id: 'br-october', name: 'نادي 6 أكتوبر للقوات المسلحة' },
+        { id: 'br-salam', name: 'مركز شباب السلام ثالث' }
+      ],
+      schedules: structuredClone(defaultSchedules),
+      coaches: structuredClone(defaultCoaches),
+      swimmers: [
+        {
+          id: 'sw-1',
+          code: 'OSA-101',
+          receiptNo: 'REC-1001',
+          name: 'آدم محمد حسن',
+          phone: '201012345678',
+          branchId: 'br-october',
+          scheduleId: 'sch-1',
+          coachId: 'coach-youssef',
+          category: 'المدارس',
+          totalSessions: 12,
+          remainingSessions: 9,
+          paid: 1200,
+          coachNote: ''
+        },
+        {
+          id: 'sw-2',
+          code: 'OSA-102',
+          receiptNo: '',
+          name: 'مريم طارق محمود',
+          phone: '201122334455',
+          branchId: 'br-salam',
+          scheduleId: 'sch-9',
+          coachId: '',
+          category: 'السيدات',
+          totalSessions: 8,
+          remainingSessions: 2,
+          paid: 800,
+          coachNote: ''
+        }
+      ],
+      attendance: [
+        {
+          id: 'att-1',
+          swimmerId: 'sw-1',
+          branchId: 'br-october',
+          date: new Date().toISOString().split('T')[0],
+          time: '17:15'
+        }
+      ],
+      automation: {
+        webhookUrl: '',
+        enabled: true,
+        templates: {
+          attendance: 'تم تسجيل حضور {name} ({code}) في فرع {branch} بتاريخ {date}. الحصص المتبقية: {remaining}.',
+          lowSessions: 'تنبيه: اقترب انتهاء اشتراك {name} في فرع {branch}، يتبقى {remaining} حصص فقط.',
+          noReceipt: 'تنبيه إداري: لا يوجد رقم إيصال مسجل للسباح {name} ({branch}).'
+        },
+        logs: []
+      },
+      cloud: {
+        url: '',
+        key: '',
+        connected: false
+      }
     };
 
-    function showToast(msg, type = 'ok') {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.className = `toast ${type}`;
-      el.style.display = 'block';
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3800);
-    }
+    let state = loadState();
+    let html5QrCode = null;
+    let cloudClient = null;
+    let activeGroupScheduleId = null;
+    let expiringFilterActive = false;
 
-    function pick(obj, keys, fallback = '') {
-      for (const k of keys) {
-        if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
-          return obj[k];
-        }
-      }
-      return fallback;
-    }
-
-    function numOrZero(val) {
-      const n = Number(val);
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).style.display = 'none';
-    }
-
-    function normalizeSwimmer(s) {
-      return {
-        raw: s,
-        id: s.id,
-        name: String(pick(s, ['name', 'full_name', 'swimmer_name'], '—')),
-        code: String(pick(s, ['code', 'swimmer_code'], '')),
-        phone: String(pick(s, ['phone', 'parent_phone'], '')),
-        branch: String(pick(s, ['branch', 'branch_name'], '')),
-        division: String(pick(s, ['division', 'group_name', 'schedule_name', 'schedule'], '')),
-        coach: String(pick(s, ['coach', 'coach_name', 'captain_name'], '')),
-        totalSessions: numOrZero(pick(s, ['sessions_count', 'total_sessions', 'sessions', 'package_sessions'], 0)),
-        remaining: s.remaining_sessions !== undefined && s.remaining_sessions !== null
-          ? numOrZero(s.remaining_sessions)
-          : numOrZero(pick(s, ['sessions_left', 'left_sessions'], 0)),
-        paid: numOrZero(pick(s, ['paid_amount', 'amount_paid', 'paid', 'subscription_amount', 'price'], 0)),
-        receipt: String(pick(s, ['receipt_no', 'receipt_number', 'receipt'], '')),
-        note: String(pick(s, ['coach_note', 'notes', 'note'], ''))
-      };
-    }
-
-    async function loadData() {
+    function loadState() {
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/swimmers?select=*&order=id.desc`, { headers });
-        if (!res.ok) throw new Error('تعذر جلب جدول السباحين من Supabase.');
-        const data = await res.json();
-        swimmers = (Array.isArray(data) ? data : []).map(normalizeSwimmer);
-
-        try {
-          const todayIso = new Date().toISOString().slice(0, 10);
-          const attRes = await fetch(
-            `${SUPABASE_URL}/rest/v1/attendance?select=id,created_at,attendance_date&or=(attendance_date.eq.${todayIso},created_at.gte.${todayIso}T00:00:00)`,
-            { headers }
-          );
-          if (attRes.ok) {
-            const attRows = await attRes.json();
-            todayAttendanceCount = Array.isArray(attRows) ? attRows.length : 0;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          branches: Array.isArray(parsed.branches) && parsed.branches.length
+            ? parsed.branches
+            : structuredClone(defaultState.branches),
+          schedules: Array.isArray(parsed.schedules) && parsed.schedules.length
+            ? parsed.schedules
+            : structuredClone(defaultSchedules),
+          coaches: Array.isArray(parsed.coaches) && parsed.coaches.length
+            ? parsed.coaches
+            : structuredClone(defaultCoaches),
+          swimmers: Array.isArray(parsed.swimmers)
+            ? parsed.swimmers.map(sw => ({ ...sw, coachNote: sw.coachNote || sw.coach_note || '' }))
+            : structuredClone(defaultState.swimmers),
+          automation: {
+            ...structuredClone(defaultState.automation),
+            ...(parsed.automation || {}),
+            templates: {
+              ...structuredClone(defaultState.automation.templates),
+              ...((parsed.automation && parsed.automation.templates) || {})
+            }
+          },
+          cloud: {
+            ...structuredClone(defaultState.cloud),
+            ...(parsed.cloud || {})
           }
-        } catch (_) {}
-
-        populateFilterOptions();
-        restoreFilters();
-        renderTable();
-      } catch (err) {
-        document.getElementById('swimmersTbody').innerHTML =
-          `<tr><td colspan="7" class="empty">${err.message}</td></tr>`;
-        showToast(err.message, 'err');
+        };
+      } catch {
+        return structuredClone(defaultState);
       }
     }
 
-    function populateFilterOptions() {
-      const fill = (id, values, label) => {
-        const sel = document.getElementById(id);
-        const current = sel.value;
-        const unique = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
-        sel.innerHTML = `<option value="">${label}</option>` +
-          unique.map(v => `<option value="${v}">${v}</option>`).join('');
-        sel.value = current;
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function upsertBranchCloud(b) {
+      if (!cloudClient) return;
+      await cloudClient.from('branches').upsert([{ id: b.id, name: b.name }], { onConflict: 'id' });
+    }
+
+    async function upsertScheduleCloud(s) {
+      if (!cloudClient) return;
+      await cloudClient.from('schedules').upsert([{
+        id: s.id,
+        section: s.section,
+        name: s.name,
+        days: s.days,
+        time: s.time,
+        branch_id: s.branchId || 'ALL'
+      }], { onConflict: 'id' });
+    }
+
+    async function deleteScheduleCloud(scheduleId) {
+      if (!cloudClient) return;
+      await cloudClient.from('schedules').delete().eq('id', scheduleId);
+    }
+
+    async function upsertCoachCloud(c) {
+      if (!cloudClient) return;
+      await cloudClient.from('coaches').upsert([{
+        id: c.id,
+        name: c.name,
+        phone: c.phone || '',
+        branch_id: c.branchId || 'ALL',
+        schedule_ids: Array.isArray(c.scheduleIds) ? c.scheduleIds : []
+      }], { onConflict: 'id' });
+    }
+
+    async function deleteCoachCloud(coachId) {
+      if (!cloudClient) return;
+      await cloudClient.from('coaches').delete().eq('id', coachId);
+    }
+
+    async function upsertSwimmerCloud(sw) {
+      if (!cloudClient) return;
+      const baseRow = {
+        id: sw.id,
+        code: sw.code,
+        receipt_no: sw.receiptNo || '',
+        name: sw.name,
+        phone: sw.phone,
+        branch_id: sw.branchId,
+        schedule_id: sw.scheduleId || '',
+        coach_id: sw.coachId || '',
+        category: sw.category,
+        total_sessions: Number(sw.totalSessions || 8),
+        remaining_sessions: Number(sw.remainingSessions || 0),
+        paid: Number(sw.paid || 0),
+        coach_note: sw.coachNote || ''
       };
-      fill('branchFilter', swimmers.map(s => s.branch), 'كل الفروع');
-      fill('divisionFilter', swimmers.map(s => s.division), 'كل الأقسام');
-      fill('coachFilter', swimmers.map(s => s.coach), 'كل المدربين');
+      const res = await cloudClient.from('swimmers').upsert([baseRow], { onConflict: 'id' });
+      if (res.error) {
+        const fallbackRow = { ...baseRow };
+        delete fallbackRow.coach_note;
+        await cloudClient.from('swimmers').upsert([fallbackRow], { onConflict: 'id' });
+      }
     }
 
-    function saveFilters() {
-      localStorage.setItem(FILTER_STORE_KEY, JSON.stringify({
-        branch: document.getElementById('branchFilter').value,
-        division: document.getElementById('divisionFilter').value,
-        coach: document.getElementById('coachFilter').value
-      }));
+    async function deleteSwimmerCloud(swimmerId) {
+      if (!cloudClient) return;
+      await cloudClient.from('attendance').delete().eq('person_id', swimmerId);
+      await cloudClient.from('swimmers').delete().eq('id', swimmerId);
     }
 
-    function restoreFilters() {
+    async function insertAttendanceCloud(att) {
+      if (!cloudClient) return;
+      await cloudClient.from('attendance').upsert([{
+        id: att.id,
+        person_type: 'swimmer',
+        person_id: att.swimmerId,
+        branch_id: att.branchId,
+        attendance_date: att.date,
+        attendance_time: att.time || ''
+      }], { onConflict: 'id' });
+    }
+
+    async function pullFromCloud(showMessage = false) {
+      if (!cloudClient) return { ok: false, reason: 'العميل غير مهيأ' };
       try {
-        const saved = JSON.parse(localStorage.getItem(FILTER_STORE_KEY) || '{}');
-        if (saved.branch) document.getElementById('branchFilter').value = saved.branch;
-        if (saved.division) document.getElementById('divisionFilter').value = saved.division;
-        if (saved.coach) document.getElementById('coachFilter').value = saved.coach;
-      } catch (_) {}
-    }
+        const [brRes, schRes, coRes, swRes, attRes] = await Promise.all([
+          cloudClient.from('branches').select('*'),
+          cloudClient.from('schedules').select('*'),
+          cloudClient.from('coaches').select('*'),
+          cloudClient.from('swimmers').select('*'),
+          cloudClient.from('attendance').select('*')
+        ]);
 
-    function getFilteredSwimmers() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const b = document.getElementById('branchFilter').value;
-      const d = document.getElementById('divisionFilter').value;
-      const c = document.getElementById('coachFilter').value;
-
-      return swimmers.filter(s => {
-        if (b && s.branch !== b) return false;
-        if (d && s.division !== d) return false;
-        if (c && s.coach !== c) return false;
-        if (expiringOnly && s.remaining > 2) return false;
-        if (q) {
-          const hay = `${s.name} ${s.code} ${s.phone} ${s.receipt}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        const firstErr = brRes.error || schRes.error || coRes.error || swRes.error || attRes.error;
+        if (firstErr) {
+          state.cloud.connected = false;
+          saveState();
+          return { ok: false, reason: `${firstErr.code || ''} ${firstErr.message || ''}`.trim() };
         }
-        return true;
-      });
+
+        if (Array.isArray(brRes.data) && brRes.data.length) {
+          state.branches = brRes.data.map(b => ({ id: b.id, name: b.name }));
+        }
+        if (Array.isArray(schRes.data) && schRes.data.length) {
+          state.schedules = schRes.data.map(s => ({
+            id: s.id,
+            section: s.section,
+            name: s.name,
+            days: s.days,
+            time: s.time,
+            branchId: s.branch_id || 'ALL'
+          }));
+        }
+        if (Array.isArray(coRes.data) && coRes.data.length) {
+          state.coaches = coRes.data.map(c => ({
+            id: c.id,
+            name: c.name,
+            phone: c.phone || '',
+            branchId: c.branch_id || 'ALL',
+            scheduleIds: Array.isArray(c.schedule_ids) ? c.schedule_ids : []
+          }));
+        }
+        if (Array.isArray(swRes.data)) {
+          state.swimmers = swRes.data.map(sw => ({
+            id: sw.id,
+            code: sw.code,
+            receiptNo: sw.receipt_no || '',
+            name: sw.name,
+            phone: sw.phone,
+            branchId: sw.branch_id,
+            scheduleId: sw.schedule_id || '',
+            coachId: sw.coach_id || '',
+            category: sw.category,
+            totalSessions: Number(sw.total_sessions || 8),
+            remainingSessions: Number(sw.remaining_sessions || 0),
+            paid: Number(sw.paid || 0),
+            coachNote: sw.coach_note || ''
+          }));
+        }
+        if (Array.isArray(attRes.data)) {
+          state.attendance = attRes.data.map(a => ({
+            id: a.id,
+            swimmerId: a.person_id,
+            branchId: a.branch_id,
+            date: a.attendance_date,
+            time: a.attendance_time || ''
+          }));
+        }
+
+        state.cloud.connected = true;
+        saveState();
+        syncBranchSelects();
+        syncScheduleSelect();
+        renderCoachScheduleCheckboxes();
+        renderAll();
+        if (showMessage) showToast('تمت المزامنة مع Supabase بنجاح');
+        return { ok: true, reason: '' };
+      } catch (err) {
+        state.cloud.connected = false;
+        saveState();
+        return { ok: false, reason: err?.message || 'خطأ شبكة' };
+      }
     }
 
-    function renderTable() {
-      const list = getFilteredSwimmers();
-      const expiringTotal = swimmers.filter(s => s.remaining <= 2).length;
-      const totalPaid = list.reduce((sum, s) => sum + s.paid, 0);
+    async function pushAllLocalToCloud() {
+      if (!cloudClient) return;
+      await Promise.all([
+        ...state.branches.map(upsertBranchCloud),
+        ...state.schedules.map(upsertScheduleCloud),
+        ...state.coaches.map(upsertCoachCloud),
+        ...state.swimmers.map(upsertSwimmerCloud),
+        ...state.attendance.map(insertAttendanceCloud)
+      ]);
+    }
 
-      document.getElementById('statTotal').textContent = swimmers.length;
-      document.getElementById('statToday').textContent = todayAttendanceCount;
-      document.getElementById('statExpiring').textContent = expiringTotal;
-      document.getElementById('statPaid').textContent = `${totalPaid.toLocaleString('ar-EG')} ج.م`;
-      document.getElementById('listCountLabel').textContent = `${list.length} سباح`;
+    function exportBackupJSON() {
+      const payload = JSON.stringify(state, null, 2);
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().split('T')[0];
+      a.href = url;
+      a.download = `osa-backup-${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية بنجاح');
+    }
 
-      const tbody = document.getElementById('swimmersTbody');
-      if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty">لا توجد نتائج مطابقة للفلاتر الحالية.</td></tr>';
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || '{}'));
+          if (!Array.isArray(parsed.branches) || !Array.isArray(parsed.swimmers)) {
+            return showToast('ملف النسخة الاحتياطية غير صالح', true);
+          }
+          state = {
+            ...structuredClone(defaultState),
+            ...parsed,
+            schedules: Array.isArray(parsed.schedules) && parsed.schedules.length
+              ? parsed.schedules
+              : structuredClone(defaultSchedules),
+            coaches: Array.isArray(parsed.coaches) && parsed.coaches.length
+              ? parsed.coaches
+              : structuredClone(defaultCoaches),
+            swimmers: parsed.swimmers.map(sw => ({ ...sw, coachNote: sw.coachNote || sw.coach_note || '' })),
+            automation: {
+              ...structuredClone(defaultState.automation),
+              ...(parsed.automation || {}),
+              templates: {
+                ...structuredClone(defaultState.automation.templates),
+                ...((parsed.automation && parsed.automation.templates) || {})
+              }
+            },
+            cloud: {
+              ...structuredClone(defaultState.cloud),
+              ...(parsed.cloud || {})
+            }
+          };
+          saveState();
+          initCloudClient();
+          if (cloudClient) await pushAllLocalToCloud();
+          syncBranchSelects();
+          syncScheduleSelect();
+          renderCoachScheduleCheckboxes();
+          renderAll();
+          showToast('تمت استعادة النسخة الاحتياطية بنجاح');
+        } catch {
+          showToast('تعذر قراءة ملف JSON', true);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function printIdCard() {
+      document.body.classList.remove('print-group');
+      document.body.classList.add('print-card');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-card'), 500);
+    }
+
+    function printGroupSheet() {
+      document.body.classList.remove('print-card');
+      document.body.classList.add('print-group');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-group'), 500);
+    }
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `fixed bottom-5 left-5 z-50 px-5 py-3.5 rounded-2xl shadow-2xl text-white font-bold text-sm ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tabName) {
+      const tabs = ['dashboard', 'schedules', 'coaches', 'attendance', 'swimmers', 'automation'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tabName
+          ? 'nav-active px-4 py-2.5 rounded-xl text-sm font-bold transition'
+          : 'px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+      });
+      if (tabName === 'attendance') {
+        setTimeout(() => document.getElementById('scan-code-input')?.focus(), 80);
+      } else {
+        stopCameraScanner();
+      }
+      if (tabName === 'coaches') {
+        renderCoachScheduleCheckboxes();
+        renderCoachesGrid();
+      }
+    }
+
+    function getBranchName(branchId) {
+      if (branchId === 'ALL') return 'كل الفروع';
+      return state.branches.find(b => b.id === branchId)?.name || 'غير محدد';
+    }
+
+    function getScheduleLabel(scheduleId) {
+      const sch = state.schedules.find(x => x.id === scheduleId);
+      if (!sch) return 'غير محدد';
+      return `${sch.name} (${sch.days} - ${sch.time})`;
+    }
+
+    function getCoachName(coachId) {
+      if (!coachId) return 'غير محدد';
+      return state.coaches.find(c => c.id === coachId)?.name || 'غير محدد';
+    }
+
+    function getCoachesForSchedule(scheduleId) {
+      if (!scheduleId) return [];
+      return state.coaches.filter(c => Array.isArray(c.scheduleIds) && c.scheduleIds.includes(scheduleId));
+    }
+
+    function getSwimmerById(swimmerId) {
+      return state.swimmers.find(s => s.id === swimmerId);
+    }
+
+    function syncBranchSelects() {
+      const filterEl = document.getElementById('branchFilter');
+      const currentFilter = filterEl.value || 'ALL';
+      filterEl.innerHTML = `<option value="ALL">كل الفروع</option>` +
+        state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      filterEl.value = state.branches.some(b => b.id === currentFilter) ? currentFilter : 'ALL';
+
+      const swBranchEl = document.getElementById('sw-branch');
+      swBranchEl.innerHTML = state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+
+      const editBranchEl = document.getElementById('edit-sw-branch');
+      if (editBranchEl) {
+        editBranchEl.innerHTML = state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      }
+
+      const schBranchEl = document.getElementById('sch-branch');
+      schBranchEl.innerHTML = `<option value="ALL">كل الفروع</option>` +
+        state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+
+      const coachBranchEl = document.getElementById('coach-branch');
+      if (coachBranchEl) {
+        coachBranchEl.innerHTML = `<option value="ALL">كل الفروع</option>` +
+          state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      }
+
+      const editCoachBranchEl = document.getElementById('edit-coach-branch');
+      if (editCoachBranchEl) {
+        editCoachBranchEl.innerHTML = `<option value="ALL">كل الفروع</option>` +
+          state.branches.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+      }
+    }
+
+    function syncCoachSelect(preferredCoachId = '') {
+      const scheduleId = document.getElementById('sw-schedule')?.value || '';
+      const coachSelect = document.getElementById('sw-coach');
+      if (!coachSelect) return;
+
+      const coaches = getCoachesForSchedule(scheduleId);
+      if (!coaches.length) {
+        coachSelect.innerHTML = `<option value="">لا يوجد مدربون مسجلون لهذا الميعاد</option>`;
         return;
       }
 
-      tbody.innerHTML = list.map(s => {
-        const pillClass = s.remaining === 0 ? 'pill-err' : (s.remaining <= 2 ? 'pill-warn' : 'pill-ok');
-        const pillText = s.remaining === 0 ? 'منتهي (0)' : `${s.remaining} حصة`;
+      coachSelect.innerHTML = `<option value="">-- اختر الكابتن --</option>` +
+        coaches.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      if (preferredCoachId && coaches.some(c => c.id === preferredCoachId)) {
+        coachSelect.value = preferredCoachId;
+      } else if (coaches.length === 1) {
+        coachSelect.value = coaches[0].id;
+      }
+    }
+
+    function syncEditCoachSelect(preferredCoachId = '') {
+      const scheduleId = document.getElementById('edit-sw-schedule')?.value || '';
+      const coachSelect = document.getElementById('edit-sw-coach');
+      if (!coachSelect) return;
+
+      const coaches = getCoachesForSchedule(scheduleId);
+      if (!coaches.length) {
+        coachSelect.innerHTML = `<option value="">لا يوجد مدربون مسجلون لهذا الميعاد</option>`;
+        return;
+      }
+
+      coachSelect.innerHTML = `<option value="">-- اختر الكابتن --</option>` +
+        coaches.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      if (preferredCoachId && coaches.some(c => c.id === preferredCoachId)) {
+        coachSelect.value = preferredCoachId;
+      }
+    }
+
+    function syncScheduleSelect() {
+      const categoryEl = document.getElementById('sw-category');
+      const swSchEl = document.getElementById('sw-schedule');
+      if (!categoryEl || !swSchEl) return;
+
+      const selectedCategory = categoryEl.value;
+      const matchingSchedules = state.schedules.filter(s => s.section === selectedCategory);
+
+      if (!matchingSchedules.length) {
+        swSchEl.innerHTML = `<option value="">لا توجد مواعيد مضافة لقسم (${selectedCategory})</option>`;
+        syncCoachSelect();
+        return;
+      }
+
+      swSchEl.innerHTML = `<option value="">-- اختر ميعاد ${selectedCategory} --</option>` +
+        matchingSchedules.map(s => `<option value="${s.id}">${s.name} — ${s.days} (${s.time})</option>`).join('');
+
+      if (matchingSchedules.length === 1) {
+        swSchEl.value = matchingSchedules[0].id;
+      }
+      syncCoachSelect();
+    }
+
+    function syncEditScheduleSelect(preferredScheduleId = '', preferredCoachId = '') {
+      const categoryEl = document.getElementById('edit-sw-category');
+      const schEl = document.getElementById('edit-sw-schedule');
+      if (!categoryEl || !schEl) return;
+
+      const selectedCategory = categoryEl.value;
+      const matchingSchedules = state.schedules.filter(s => s.section === selectedCategory);
+
+      if (!matchingSchedules.length) {
+        schEl.innerHTML = `<option value="">لا توجد مواعيد مضافة لقسم (${selectedCategory})</option>`;
+        syncEditCoachSelect(preferredCoachId);
+        return;
+      }
+
+      schEl.innerHTML = `<option value="">-- اختر ميعاد ${selectedCategory} --</option>` +
+        matchingSchedules.map(s => `<option value="${s.id}">${s.name} — ${s.days} (${s.time})</option>`).join('');
+
+      if (preferredScheduleId && matchingSchedules.some(s => s.id === preferredScheduleId)) {
+        schEl.value = preferredScheduleId;
+      } else if (matchingSchedules.length === 1) {
+        schEl.value = matchingSchedules[0].id;
+      }
+      syncEditCoachSelect(preferredCoachId);
+    }
+
+    function renderCoachScheduleCheckboxes() {
+      const box = document.getElementById('coach-schedules-checkboxes');
+      if (!box) return;
+      box.innerHTML = state.schedules.map(s => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-sky-300 transition text-xs">
+          <input type="checkbox" name="coach-sch" value="${s.id}" class="w-4 h-4 accent-sky-600 rounded" />
+          <span class="font-bold text-slate-800">${s.section}: ${s.name}</span>
+        </label>
+      `).join('');
+    }
+
+    function openEditCoachModal(coachId) {
+      const coach = state.coaches.find(c => c.id === coachId);
+      if (!coach) return;
+
+      syncBranchSelects();
+      document.getElementById('edit-coach-id').value = coach.id;
+      document.getElementById('edit-coach-name').value = coach.name;
+      document.getElementById('edit-coach-phone').value = coach.phone || '';
+      document.getElementById('edit-coach-branch').value = coach.branchId || 'ALL';
+
+      const selectedSet = new Set(coach.scheduleIds || []);
+      document.getElementById('edit-coach-schedules-checkboxes').innerHTML = state.schedules.map(s => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer hover:border-sky-300 transition text-xs">
+          <input type="checkbox" name="edit-coach-sch" value="${s.id}" ${selectedSet.has(s.id) ? 'checked' : ''} class="w-4 h-4 accent-sky-600 rounded" />
+          <span class="font-bold text-slate-800">${s.section}: ${s.name}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('edit-coach-modal').classList.remove('hidden');
+    }
+
+    function closeEditCoachModal() {
+      document.getElementById('edit-coach-modal').classList.add('hidden');
+    }
+
+    async function saveEditedCoach(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-coach-id').value;
+      const coach = state.coaches.find(c => c.id === id);
+      if (!coach) return;
+
+      const name = document.getElementById('edit-coach-name').value.trim();
+      if (!name) return showToast('اكتب اسم الكابتن أولاً', true);
+
+      coach.name = name;
+      coach.phone = document.getElementById('edit-coach-phone').value.trim();
+      coach.branchId = document.getElementById('edit-coach-branch').value;
+      coach.scheduleIds = Array.from(document.querySelectorAll('input[name="edit-coach-sch"]:checked')).map(el => el.value);
+
+      saveState();
+      await upsertCoachCloud(coach);
+      closeEditCoachModal();
+      syncCoachSelect();
+      renderAll();
+      if (activeGroupScheduleId) openGroupModal(activeGroupScheduleId);
+      showToast(`تم حفظ تعديلات ${coach.name}`);
+    }
+
+    async function addCoach(e) {
+      e.preventDefault();
+      const name = document.getElementById('coach-name').value.trim();
+      if (!name) return showToast('اكتب اسم الكابتن أولاً', true);
+
+      const selectedSchedules = Array.from(document.querySelectorAll('input[name="coach-sch"]:checked')).map(el => el.value);
+      const newCoach = {
+        id: 'coach-' + Date.now(),
+        name,
+        phone: document.getElementById('coach-phone').value.trim(),
+        branchId: document.getElementById('coach-branch').value,
+        scheduleIds: selectedSchedules
+      };
+
+      state.coaches.push(newCoach);
+      e.target.reset();
+      saveState();
+      await upsertCoachCloud(newCoach);
+      syncCoachSelect();
+      renderCoachesGrid();
+      showToast(`تمت إضافة ${newCoach.name}`);
+    }
+
+    async function deleteCoach(coachId) {
+      const coach = state.coaches.find(c => c.id === coachId);
+      if (!coach) return;
+      if (!confirm(`هل تريد حذف "${coach.name}"؟`)) return;
+      state.coaches = state.coaches.filter(c => c.id !== coachId);
+      const affected = state.swimmers.filter(sw => sw.coachId === coachId);
+      affected.forEach(sw => { sw.coachId = ''; });
+      saveState();
+      await deleteCoachCloud(coachId);
+      await Promise.all(affected.map(upsertSwimmerCloud));
+      syncCoachSelect();
+      renderAll();
+      showToast(`تم حذف ${coach.name}`);
+    }
+
+    function renderCoachesGrid() {
+      const grid = document.getElementById('coaches-grid');
+      if (!grid) return;
+
+      grid.innerHTML = state.coaches.map(c => {
+        const swimmersCount = state.swimmers.filter(sw => sw.coachId === c.id).length;
+        const schLabels = (c.scheduleIds || []).map(id => {
+          const sch = state.schedules.find(s => s.id === id);
+          return sch ? `<span class="inline-block text-[11px] bg-sky-50 text-sky-800 border border-sky-100 px-2 py-0.5 rounded-lg font-bold">${sch.name}</span>` : '';
+        }).join(' ');
+
         return `
-          <tr>
-            <td><strong>${s.code || '—'}</strong></td>
-            <td>
-              <strong>${s.name}</strong>
-              <div class="subtitle">${s.phone || 'بدون هاتف'}</div>
-            </td>
-            <td>
-              ${s.branch || '—'}
-              <div class="subtitle">${s.division || '—'}</div>
-            </td>
-            <td>${s.coach || '—'}</td>
-            <td><span class="pill ${pillClass}">${pillText}</span></td>
-            <td>
-              ${s.paid} ج.م
-              <div class="subtitle">إيصال: ${s.receipt || '—'}</div>
-            </td>
-            <td>
-              <div class="row-actions">
-                <button class="btn btn-sm btn-ok" onclick="checkInById(${JSON.stringify(s.id)})">حضور</button>
-                <button class="btn btn-sm btn-warn" onclick="openRenewModal(${JSON.stringify(s.id)})">تجديد</button>
-                <button class="btn btn-sm btn-ghost" onclick="openEditModal(${JSON.stringify(s.id)})">تعديل</button>
-                <button class="btn btn-sm btn-err" onclick="deleteSwimmer(${JSON.stringify(s.id)})">حذف</button>
+          <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-emerald-500 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 px-2.5 py-0.5 rounded-full">إجمالي السباحين: ${swimmersCount}</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="openEditCoachModal('${c.id}')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-2.5 py-1 rounded-lg transition">تعديل</button>
+                  <button onclick="deleteCoach('${c.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold transition">حذف</button>
+                </div>
               </div>
-            </td>
-          </tr>
+              <h3 class="text-base font-extrabold text-slate-900">${c.name}</h3>
+              ${c.phone ? `<p class="text-xs font-mono text-slate-600" dir="ltr">${c.phone}</p>` : ''}
+              <p class="text-[11px] text-slate-500 font-semibold">الفرع: ${getBranchName(c.branchId)}</p>
+              <div class="pt-1 flex flex-wrap gap-1.5">
+                ${schLabels || `<span class="text-xs text-slate-400">لم يتم تحديد مواعيد لهذا الكابتن</span>`}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') || `<div class="md:col-span-2 xl:col-span-3 glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">لا يوجد مدربون مسجلون حالياً</div>`;
+    }
+
+    function openEditSwimmerModal(swimmerId) {
+      const sw = getSwimmerById(swimmerId);
+      if (!sw) return;
+
+      document.getElementById('edit-sw-id').value = sw.id;
+      document.getElementById('edit-sw-name').value = sw.name;
+      document.getElementById('edit-sw-phone').value = sw.phone;
+      document.getElementById('edit-sw-code').value = sw.code;
+      document.getElementById('edit-sw-receipt').value = sw.receiptNo || '';
+      document.getElementById('edit-sw-branch').value = sw.branchId;
+      document.getElementById('edit-sw-category').value = sw.category;
+      syncEditScheduleSelect(sw.scheduleId || '', sw.coachId || '');
+      document.getElementById('edit-sw-remaining').value = sw.remainingSessions;
+      document.getElementById('edit-sw-total').value = sw.totalSessions;
+      document.getElementById('edit-sw-paid').value = sw.paid || 0;
+      document.getElementById('edit-sw-note').value = sw.coachNote || '';
+
+      document.getElementById('edit-swimmer-modal').classList.remove('hidden');
+    }
+
+    function closeEditSwimmerModal() {
+      document.getElementById('edit-swimmer-modal').classList.add('hidden');
+    }
+
+    async function saveEditedSwimmer(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-sw-id').value;
+      const sw = getSwimmerById(id);
+      if (!sw) return;
+
+      const newCode = document.getElementById('edit-sw-code').value.trim().toUpperCase();
+      if (!newCode) return showToast('أدخل كود السباح', true);
+
+      const duplicateCode = state.swimmers.some(s => s.id !== id && s.code.toUpperCase() === newCode);
+      if (duplicateCode) {
+        return showToast('هذا الكود مستخدم لسباح آخر بالفعل', true);
+      }
+
+      const remainingSessions = Math.max(0, Number(document.getElementById('edit-sw-remaining').value || 0));
+      const totalSessions = Math.max(1, Number(document.getElementById('edit-sw-total').value || 8));
+      const paid = Math.max(0, Number(document.getElementById('edit-sw-paid').value || 0));
+
+      sw.name = document.getElementById('edit-sw-name').value.trim();
+      sw.phone = document.getElementById('edit-sw-phone').value.trim();
+      sw.code = newCode;
+      sw.receiptNo = document.getElementById('edit-sw-receipt').value.trim();
+      sw.branchId = document.getElementById('edit-sw-branch').value;
+      sw.category = document.getElementById('edit-sw-category').value;
+      sw.scheduleId = document.getElementById('edit-sw-schedule').value || '';
+      sw.coachId = document.getElementById('edit-sw-coach').value || '';
+      sw.remainingSessions = remainingSessions;
+      sw.totalSessions = Math.max(totalSessions, remainingSessions);
+      sw.paid = paid;
+      sw.coachNote = document.getElementById('edit-sw-note').value.trim();
+
+      saveState();
+      await upsertSwimmerCloud(sw);
+      closeEditSwimmerModal();
+      renderAll();
+      if (activeGroupScheduleId) openGroupModal(activeGroupScheduleId);
+      showToast(`تم حفظ تعديلات بيانات ${sw.name}`);
+    }
+
+    function openRenewModal(swimmerId) {
+      const sw = getSwimmerById(swimmerId);
+      if (!sw) return;
+      document.getElementById('renew-sw-id').value = sw.id;
+      document.getElementById('renew-sw-label').textContent = `${sw.name} (${sw.code}) — المتبقي حالياً: ${sw.remainingSessions} حصة`;
+      document.getElementById('renew-add-sessions').value = 8;
+      document.getElementById('renew-paid-amount').value = sw.paid || 0;
+      document.getElementById('renew-receipt-no').value = sw.receiptNo || '';
+      document.getElementById('renew-coach-note').value = sw.coachNote || '';
+      document.getElementById('renew-swimmer-modal').classList.remove('hidden');
+    }
+
+    function closeRenewModal() {
+      document.getElementById('renew-swimmer-modal').classList.add('hidden');
+    }
+
+    async function submitRenewModal(e) {
+      e.preventDefault();
+      const id = document.getElementById('renew-sw-id').value;
+      const sw = getSwimmerById(id);
+      if (!sw) return;
+
+      const added = Math.max(1, Number(document.getElementById('renew-add-sessions').value || 8));
+      const paidAdd = Math.max(0, Number(document.getElementById('renew-paid-amount').value || 0));
+      const receiptNo = document.getElementById('renew-receipt-no').value.trim();
+      const coachNote = document.getElementById('renew-coach-note').value.trim();
+
+      sw.remainingSessions = Number(sw.remainingSessions || 0) + added;
+      sw.totalSessions = Number(sw.totalSessions || 0) + added;
+      sw.paid = Number(sw.paid || 0) + paidAdd;
+      if (receiptNo) sw.receiptNo = receiptNo;
+      sw.coachNote = coachNote;
+
+      saveState();
+      await upsertSwimmerCloud(sw);
+      closeRenewModal();
+      renderAll();
+      showToast(`تم تجديد اشتراك ${sw.name} (+${added} حصص)`);
+    }
+
+    async function deleteSwimmer(swimmerId) {
+      const sw = getSwimmerById(swimmerId);
+      if (!sw) return;
+      const confirmed = confirm(`هل أنت متأكد من حذف السباح "${sw.name}" (${sw.code})؟`);
+      if (!confirmed) return;
+
+      state.swimmers = state.swimmers.filter(s => s.id !== swimmerId);
+      state.attendance = state.attendance.filter(a => a.swimmerId !== swimmerId);
+      saveState();
+      await deleteSwimmerCloud(swimmerId);
+      renderAll();
+      if (activeGroupScheduleId) openGroupModal(activeGroupScheduleId);
+      showToast(`تم حذف السباح "${sw.name}"`);
+    }
+
+    async function addBranch() {
+      const input = document.getElementById('new-branch-name');
+      const name = input.value.trim();
+      if (!name) return showToast('اكتب اسم الفرع أولاً', true);
+      if (state.branches.some(b => b.name === name)) return showToast('الفرع موجود بالفعل', true);
+      const newBranch = { id: 'br-' + Date.now(), name };
+      state.branches.push(newBranch);
+      input.value = '';
+      saveState();
+      await upsertBranchCloud(newBranch);
+      syncBranchSelects();
+      renderAll();
+      showToast(`تمت إضافة فرع "${name}"`);
+    }
+
+    async function addSchedule(e) {
+      e.preventDefault();
+      const newSch = {
+        id: 'sch-' + Date.now(),
+        section: document.getElementById('sch-section').value.trim(),
+        name: document.getElementById('sch-name').value.trim(),
+        days: document.getElementById('sch-days').value.trim(),
+        time: document.getElementById('sch-time').value.trim(),
+        branchId: document.getElementById('sch-branch').value
+      };
+      state.schedules.push(newSch);
+      e.target.reset();
+      saveState();
+      await upsertScheduleCloud(newSch);
+      syncScheduleSelect();
+      renderCoachScheduleCheckboxes();
+      renderSchedulesGrid();
+      showToast(`تمت إضافة ميعاد "${newSch.name}"`);
+    }
+
+    async function deleteSchedule(scheduleId) {
+      state.schedules = state.schedules.filter(s => s.id !== scheduleId);
+      saveState();
+      await deleteScheduleCloud(scheduleId);
+      syncScheduleSelect();
+      renderCoachScheduleCheckboxes();
+      renderAll();
+      showToast('تم حذف الميعاد');
+    }
+
+    function getGroupSwimmers(scheduleId) {
+      const selectedBranch = document.getElementById('branchFilter').value;
+      return state.swimmers.filter(sw =>
+        sw.scheduleId === scheduleId && (selectedBranch === 'ALL' || sw.branchId === selectedBranch)
+      );
+    }
+
+    function renderSchedulesGrid() {
+      const selectedBranch = document.getElementById('branchFilter').value;
+      const list = state.schedules.filter(s =>
+        selectedBranch === 'ALL' || s.branchId === 'ALL' || s.branchId === selectedBranch
+      );
+
+      const grid = document.getElementById('schedules-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="md:col-span-2 xl:col-span-3 glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">لا توجد مواعيد مسجلة لهذا الفرع حالياً</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(s => {
+        const groupSwimmers = getGroupSwimmers(s.id);
+        const totalSw = groupSwimmers.length;
+        const withReceipt = groupSwimmers.filter(sw => Boolean((sw.receiptNo || '').trim())).length;
+        const withoutReceipt = totalSw - withReceipt;
+        const totalAmount = groupSwimmers.reduce((acc, sw) => acc + Number(sw.paid || 0), 0);
+
+        const assignedCoaches = getCoachesForSchedule(s.id);
+        const coachCounts = assignedCoaches.length
+          ? assignedCoaches.map(c => {
+              const count = groupSwimmers.filter(sw => sw.coachId === c.id).length;
+              return `${c.name}: <b>${count}</b>`;
+            }).join(' • ')
+          : `<span class="text-slate-400">لا يوجد مدربون مسجلون في هذه المجموعة</span>`;
+
+        return `
+          <div class="glass-card rounded-2xl p-5 shadow-sm border-t-4 border-t-sky-500 flex flex-col justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-100 px-2.5 py-0.5 rounded-full">${s.section}</span>
+                <button onclick="deleteSchedule('${s.id}')" title="حذف الميعاد" class="text-slate-400 hover:text-rose-600 text-xs font-bold transition">حذف</button>
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900">${s.name}</h3>
+              <p class="text-xs font-bold text-slate-600">📅 ${s.days} • 🕒 ${s.time}</p>
+              <p class="text-[11px] text-sky-900 bg-sky-50/80 border border-sky-100 rounded-xl px-2.5 py-1.5 font-semibold">${coachCounts}</p>
+              <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <span class="text-slate-500 block text-[11px]">توتال السباحين</span>
+                  <strong class="text-slate-900 text-sm">${totalSw} سباح</strong>
+                </div>
+                <div class="bg-teal-50/70 rounded-xl p-2.5 border border-teal-100">
+                  <span class="text-teal-700 block text-[11px]">توتال المبلغ</span>
+                  <strong class="text-teal-800 text-sm">${totalAmount.toLocaleString()} ج.م</strong>
+                </div>
+                <div class="bg-emerald-50/70 rounded-xl p-2 border border-emerald-100 text-[11px]">
+                  دافعين إيصال: <strong class="text-emerald-700">${withReceipt}</strong>
+                </div>
+                <div class="bg-amber-50/70 rounded-xl p-2 border border-amber-100 text-[11px]">
+                  بدون إيصال: <strong class="text-amber-700">${withoutReceipt}</strong>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500 font-semibold">${getBranchName(s.branchId)}</span>
+              <button onclick="openGroupModal('${s.id}')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-xl shadow transition">
+                دخول المجموعة
+              </button>
+            </div>
+          </div>
         `;
       }).join('');
     }
 
-    async function checkInById(id) {
-      const s = swimmers.find(x => String(x.id) === String(id));
-      if (!s) return showToast('لم يتم العثور على السباح.', 'err');
+    function renderGroupModalSwimmers() {
+      if (!activeGroupScheduleId) return;
+      const coachFilter = document.getElementById('gm-coach-filter')?.value || 'ALL';
+      const baseList = getGroupSwimmers(activeGroupScheduleId);
 
-      if (s.remaining <= 0) {
-        showToast(`تنبيه: اشتراك ${s.name} منتهي (0 حصة)!`, 'err');
+      const filteredList = baseList.filter(sw => {
+        if (coachFilter === 'ALL') return true;
+        if (coachFilter === 'UNASSIGNED') return !sw.coachId;
+        return sw.coachId === coachFilter;
+      });
+
+      document.getElementById('gm-table-body').innerHTML = filteredList.map(sw => {
+        const hasReceipt = Boolean((sw.receiptNo || '').trim());
+        return `
+          <tr>
+            <td class="p-3 font-bold text-slate-900">${sw.name}</td>
+            <td class="p-3"><span class="text-xs font-bold bg-sky-50 text-sky-800 border border-sky-100 px-2.5 py-1 rounded-lg">${getCoachName(sw.coachId)}</span></td>
+            <td class="p-3">
+              ${hasReceipt
+                ? `<span class="font-mono text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">${sw.receiptNo}</span>`
+                : `<span class="text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-1 rounded-lg">لم يدفع إيصال</span>`
+              }
+            </td>
+            <td class="p-3 font-mono text-xs" dir="ltr">${sw.phone}</td>
+            <td class="p-3 font-extrabold text-teal-700">${Number(sw.paid || 0).toLocaleString()} ج.م</td>
+            <td class="p-3 no-print">
+              <button onclick="editSwimmerReceiptAndPaid('${sw.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-1.5 rounded-lg transition">
+                تعديل الإيصال / المبلغ
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="6" class="p-6 text-center text-slate-400">لا يوجد سباحون مطابقون لهذا الاختيار</td></tr>`;
+    }
+
+    function openGroupModal(scheduleId) {
+      const sch = state.schedules.find(x => x.id === scheduleId);
+      if (!sch) return;
+      activeGroupScheduleId = scheduleId;
+
+      const list = getGroupSwimmers(scheduleId);
+      const totalSw = list.length;
+      const withReceipt = list.filter(sw => Boolean((sw.receiptNo || '').trim())).length;
+      const withoutReceipt = totalSw - withReceipt;
+      const totalAmount = list.reduce((acc, sw) => acc + Number(sw.paid || 0), 0);
+
+      document.getElementById('gm-section').textContent = sch.section;
+      document.getElementById('gm-title').textContent = sch.name;
+      document.getElementById('gm-meta').textContent = `${sch.days} • الساعة ${sch.time} • الفرع: ${getBranchName(sch.branchId)}`;
+
+      document.getElementById('gm-total-swimmers').textContent = totalSw;
+      document.getElementById('gm-paid-receipts').textContent = `${withReceipt} من ${totalSw}`;
+      document.getElementById('gm-unpaid-receipts').textContent = withoutReceipt;
+      document.getElementById('gm-total-amount').textContent = `${totalAmount.toLocaleString()} ج.م`;
+
+      const relevantCoaches = getCoachesForSchedule(scheduleId);
+      const filterSelect = document.getElementById('gm-coach-filter');
+      const prevFilter = filterSelect.value || 'ALL';
+      filterSelect.innerHTML = `<option value="ALL">عرض كل السباحين (${totalSw})</option>` +
+        relevantCoaches.map(c => {
+          const cnt = list.filter(sw => sw.coachId === c.id).length;
+          return `<option value="${c.id}">${c.name} (${cnt})</option>`;
+        }).join('') +
+        (list.some(sw => !sw.coachId) ? `<option value="UNASSIGNED">بدون كابتن (${list.filter(sw => !sw.coachId).length})</option>` : '');
+      filterSelect.value = Array.from(filterSelect.options).some(o => o.value === prevFilter) ? prevFilter : 'ALL';
+
+      const breakdownHtml = relevantCoaches.map(c => {
+        const coachSwimmers = list.filter(sw => sw.coachId === c.id);
+        const coachPaid = coachSwimmers.reduce((sum, sw) => sum + Number(sw.paid || 0), 0);
+        return `
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">${c.name}</p>
+              <p class="text-[11px] text-teal-700 font-bold mt-0.5">مدفوعات: ${coachPaid.toLocaleString()} ج.م</p>
+            </div>
+            <span class="bg-sky-600 text-white text-xs font-extrabold px-3 py-1 rounded-xl">${coachSwimmers.length} سباح</span>
+          </div>
+        `;
+      }).join('');
+
+      const unassignedCount = list.filter(sw => !sw.coachId).length;
+      const unassignedHtml = unassignedCount > 0 ? `
+        <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-amber-900">غير محدد لهم كابتن</p>
+            <p class="text-[11px] text-amber-700 font-semibold mt-0.5">يحتاجون لتحديد كابتن</p>
+          </div>
+          <span class="bg-amber-600 text-white text-xs font-extrabold px-3 py-1 rounded-xl">${unassignedCount} سباح</span>
+        </div>
+      ` : '';
+
+      document.getElementById('gm-coaches-breakdown').innerHTML = (breakdownHtml + unassignedHtml) || `<p class="text-xs text-slate-400">لا يوجد مدربون مسجلون في هذه المجموعة</p>`;
+
+      renderGroupModalSwimmers();
+      document.getElementById('group-modal').classList.remove('hidden');
+    }
+
+    function closeGroupModal() {
+      activeGroupScheduleId = null;
+      document.getElementById('group-modal').classList.add('hidden');
+    }
+
+    async function editSwimmerReceiptAndPaid(swimmerId) {
+      const sw = getSwimmerById(swimmerId);
+      if (!sw) return;
+      const receiptInput = prompt('أدخل رقم الإيصال (اتركه فارغاً إذا لم يوجد إيصال):', sw.receiptNo || '');
+      if (receiptInput === null) return;
+      const paidInput = prompt('أدخل المبلغ المدفوع (ج.م):', String(sw.paid || 0));
+      if (paidInput === null) return;
+
+      const parsedPaid = Number(paidInput);
+      if (Number.isNaN(parsedPaid) || parsedPaid < 0) {
+        return showToast('أدخل مبلغاً صحيحاً', true);
       }
 
-      try {
-        const todayIso = new Date().toISOString().slice(0, 10);
-        await fetch(`${SUPABASE_URL}/rest/v1/attendance`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            swimmer_id: s.id,
-            swimmer_code: s.code,
-            attendance_date: todayIso,
-            status: 'present'
-          })
-        });
-
-        const newRem = Math.max(0, s.remaining - 1);
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/swimmers?id=eq.${encodeURIComponent(s.id)}`, {
-          method: 'PATCH',
-          headers,
-          body: JSON.stringify({ remaining_sessions: newRem })
-        });
-        if (!patchRes.ok) throw new Error('تم محاولة التسجيل لكن تعذر تحديث الرصيد.');
-
-        s.remaining = newRem;
-        todayAttendanceCount += 1;
-        renderTable();
-
-        if (newRem === 0) {
-          showToast(`تم تسجيل حضور ${s.name} — تنبيه: دي كانت آخر حصة والاشتراك خلص!`, 'err');
-        } else if (newRem <= 2) {
-          showToast(`تم تسجيل حضور ${s.name} — تنبيه: فاضل ${newRem} حصة فقط!`, 'warn');
-        } else {
-          showToast(`تم تسجيل حضور ${s.name} (المتبقي: ${newRem} حصة)`, 'ok');
-        }
-      } catch (err) {
-        showToast(err.message || 'حدث خطأ أثناء تسجيل الحضور.', 'err');
-      }
+      sw.receiptNo = receiptInput.trim();
+      sw.paid = parsedPaid;
+      saveState();
+      await upsertSwimmerCloud(sw);
+      renderAll();
+      if (activeGroupScheduleId) openGroupModal(activeGroupScheduleId);
+      showToast(`تم تحديث بيانات ${sw.name}`);
     }
 
-    async function checkInByCode(codeRaw) {
-      const code = String(codeRaw || '').trim().toLowerCase();
-      if (!code) return;
-      const found = swimmers.find(s => s.code.toLowerCase() === code);
-      if (!found) {
-        showToast(`لا يوجد سباح بالكود: ${codeRaw}`, 'err');
-        return;
-      }
-      await checkInById(found.id);
-      document.getElementById('quickCodeInput').value = '';
-    }
-
-    function openAddModal() {
-      document.getElementById('swimmerModalTitle').textContent = 'إضافة سباح جديد';
-      document.getElementById('swimmerForm').reset();
-      document.getElementById('editId').value = '';
-      document.getElementById('fTotalSessions').value = 8;
-      document.getElementById('fRemaining').value = 8;
-      document.getElementById('swimmerModal').style.display = 'flex';
-    }
-
-    function openEditModal(id) {
-      const s = swimmers.find(x => String(x.id) === String(id));
-      if (!s) return;
-      document.getElementById('swimmerModalTitle').textContent = `تعديل بيانات: ${s.name}`;
-      document.getElementById('editId').value = s.id;
-      document.getElementById('fName').value = s.name;
-      document.getElementById('fCode').value = s.code;
-      document.getElementById('fPhone').value = s.phone;
-      document.getElementById('fBranch').value = s.branch;
-      document.getElementById('fDivision').value = s.division;
-      document.getElementById('fCoach').value = s.coach;
-      document.getElementById('fTotalSessions').value = s.totalSessions;
-      document.getElementById('fRemaining').value = s.remaining;
-      document.getElementById('fPaid').value = s.paid;
-      document.getElementById('fReceipt').value = s.receipt;
-      document.getElementById('fNote').value = s.note;
-      document.getElementById('swimmerModal').style.display = 'flex';
-    }
-
-    document.getElementById('swimmerForm').addEventListener('submit', async (e) => {
+    async function addSwimmer(e) {
       e.preventDefault();
-      const id = document.getElementById('editId').value;
-      const payload = {
-        name: document.getElementById('fName').value.trim(),
-        code: document.getElementById('fCode').value.trim(),
-        phone: document.getElementById('fPhone').value.trim(),
-        branch: document.getElementById('fBranch').value.trim(),
-        division: document.getElementById('fDivision').value.trim(),
-        coach_name: document.getElementById('fCoach').value.trim(),
-        sessions_count: numOrZero(document.getElementById('fTotalSessions').value),
-        remaining_sessions: numOrZero(document.getElementById('fRemaining').value),
-        paid_amount: numOrZero(document.getElementById('fPaid').value),
-        receipt_no: document.getElementById('fReceipt').value.trim(),
-        coach_note: document.getElementById('fNote').value.trim()
+      const code = document.getElementById('sw-code').value.trim().toUpperCase();
+      if (state.swimmers.some(s => s.code.toUpperCase() === code)) {
+        return showToast('كود الباركود/QR مستخدم لسباح آخر', true);
+      }
+      const category = document.getElementById('sw-category').value;
+      const scheduleId = document.getElementById('sw-schedule').value || '';
+      const coachId = document.getElementById('sw-coach').value || '';
+      const totalSessions = Math.max(1, Number(document.getElementById('sw-sessions').value || 8));
+
+      const newSwimmer = {
+        id: 'sw-' + Date.now(),
+        code,
+        receiptNo: document.getElementById('sw-receipt').value.trim(),
+        name: document.getElementById('sw-name').value.trim(),
+        phone: document.getElementById('sw-phone').value.trim(),
+        branchId: document.getElementById('sw-branch').value,
+        scheduleId,
+        coachId,
+        category,
+        totalSessions,
+        remainingSessions: totalSessions,
+        paid: Math.max(0, Number(document.getElementById('sw-paid').value || 0)),
+        coachNote: document.getElementById('sw-note').value.trim()
       };
-
-      try {
-        const url = id
-          ? `${SUPABASE_URL}/rest/v1/swimmers?id=eq.${encodeURIComponent(id)}`
-          : `${SUPABASE_URL}/rest/v1/swimmers`;
-        const res = await fetch(url, {
-          method: id ? 'PATCH' : 'POST',
-          headers,
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('تعذر حفظ البيانات — تأكد من أسماء الأعمدة في جدول swimmers.');
-        closeModal('swimmerModal');
-        showToast(id ? 'تم تحديث بيانات السباح بنجاح' : 'تمت إضافة السباح بنجاح', 'ok');
-        loadData();
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
-    });
-
-    function openRenewModal(id) {
-      const s = swimmers.find(x => String(x.id) === String(id));
-      if (!s) return;
-      document.getElementById('renewId').value = s.id;
-      document.getElementById('renewSwimmerLabel').textContent = `${s.name} (${s.code})`;
-      document.getElementById('rSessions').value = s.totalSessions || 8;
-      document.getElementById('rPaid').value = s.paid || 0;
-      document.getElementById('rReceipt').value = '';
-      document.getElementById('renewModal').style.display = 'flex';
+      state.swimmers.unshift(newSwimmer);
+      e.target.reset();
+      document.getElementById('sw-sessions').value = 8;
+      document.getElementById('sw-category').value = category;
+      saveState();
+      await upsertSwimmerCloud(newSwimmer);
+      syncScheduleSelect();
+      renderAll();
+      showToast(`تم تسجيل ${newSwimmer.name} بنجاح`);
     }
 
-    document.getElementById('renewForm').addEventListener('submit', async (e) => {
+    function toggleExpiringFilter() {
+      expiringFilterActive = !expiringFilterActive;
+      const btn = document.getElementById('expiring-filter-btn');
+      if (btn) {
+        btn.className = expiringFilterActive
+          ? 'text-xs bg-amber-600 text-white border border-amber-700 font-bold px-3.5 py-2 rounded-xl transition'
+          : 'text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold px-3.5 py-2 rounded-xl transition';
+      }
+      renderSwimmersTable();
+    }
+
+    function openQrModal(swimmerId) {
+      const sw = getSwimmerById(swimmerId);
+      if (!sw) return;
+      document.getElementById('card-name').textContent = sw.name;
+      document.getElementById('card-branch').textContent = getBranchName(sw.branchId);
+      document.getElementById('card-schedule').textContent = sw.scheduleId ? getScheduleLabel(sw.scheduleId) : '';
+      document.getElementById('card-coach').textContent = sw.coachId ? `الكابتن: ${getCoachName(sw.coachId)}` : '';
+      document.getElementById('card-category').textContent = `القسم: ${sw.category} • ولي الأمر: ${sw.phone}`;
+      document.getElementById('card-code').textContent = sw.code;
+
+      const qrBox = document.getElementById('card-qr-box');
+      qrBox.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(qrBox, {
+          text: sw.code,
+          width: 148,
+          height: 148,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function formatTemplate(template, sw, dateStr) {
+      return (template || '')
+        .replaceAll('{name}', sw.name)
+        .replaceAll('{code}', sw.code)
+        .replaceAll('{branch}', getBranchName(sw.branchId))
+        .replaceAll('{remaining}', String(sw.remainingSessions))
+        .replaceAll('{paid}', String(sw.paid || 0))
+        .replaceAll('{date}', dateStr);
+    }
+
+    function buildWhatsAppMessage(sw, dateStr) {
+      const tpls = state.automation.templates;
+      let msg = formatTemplate(tpls.attendance, sw, dateStr);
+      if (sw.remainingSessions <= 2) {
+        msg += '\n' + formatTemplate(tpls.lowSessions, sw, dateStr);
+      }
+      if (!(sw.receiptNo || '').trim()) {
+        msg += '\n' + formatTemplate(tpls.noReceipt, sw, dateStr);
+      }
+      return msg.trim();
+    }
+
+    function handleAttendanceSubmit(e) {
       e.preventDefault();
-      const id = document.getElementById('renewId').value;
-      const sessions = numOrZero(document.getElementById('rSessions').value);
-      const paid = numOrZero(document.getElementById('rPaid').value);
-      const receipt = document.getElementById('rReceipt').value.trim();
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/swimmers?id=eq.${encodeURIComponent(id)}`, {
-          method: 'PATCH',
-          headers,
-          body: JSON.stringify({
-            sessions_count: sessions,
-            remaining_sessions: sessions,
-            paid_amount: paid,
-            receipt_no: receipt
-          })
-        });
-        if (!res.ok) throw new Error('تعذر تنفيذ التجديد.');
-        closeModal('renewModal');
-        showToast('تم تجديد الاشتراك وتحديث عدد الحصص بنجاح', 'ok');
-        loadData();
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
-    });
-
-    async function deleteSwimmer(id) {
-      const s = swimmers.find(x => String(x.id) === String(id));
-      if (!s) return;
-      if (!confirm(`هل أنت متأكد من حذف السباح "${s.name}" (${s.code}) نهائياً؟`)) return;
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/swimmers?id=eq.${encodeURIComponent(id)}`, {
-          method: 'DELETE',
-          headers
-        });
-        if (!res.ok) throw new Error('تعذر حذف السباح.');
-        showToast('تم حذف السباح بنجاح', 'ok');
-        loadData();
-      } catch (err) {
-        showToast(err.message, 'err');
-      }
+      const input = document.getElementById('scan-code-input');
+      const code = input.value.trim().toUpperCase();
+      input.value = '';
+      if (!code) return;
+      processAttendanceByCode(code);
     }
 
-    function exportCsv() {
-      const rows = getFilteredSwimmers();
-      const header = ['الكود', 'الاسم', 'الهاتف', 'الفرع', 'القسم', 'الكابتن', 'إجمالي الحصص', 'المتبقي', 'المدفوع', 'رقم الإيصال'];
-      const lines = [
-        header.join(','),
-        ...rows.map(s => [
-          s.code, s.name, s.phone, s.branch, s.division, s.coach,
-          s.totalSessions, s.remaining, s.paid, s.receipt
-        ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-      ];
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `olympic-swimmers-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
+    async function processAttendanceByCode(code) {
+      const feedback = document.getElementById('scan-feedback');
+      feedback.classList.remove('hidden');
+
+      const sw = state.swimmers.find(s => s.code.toUpperCase() === code.toUpperCase());
+      if (!sw) {
+        feedback.className = 'p-4 rounded-2xl border text-sm bg-rose-50 border-rose-200 text-rose-800 font-bold';
+        feedback.textContent = `لم يتم العثور على سباح بالكود: ${code}`;
+        return showToast('الكود غير مسجل', true);
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const alreadyPresent = state.attendance.some(a => a.swimmerId === sw.id && a.date === today);
+      if (alreadyPresent) {
+        feedback.className = 'p-4 rounded-2xl border text-sm bg-amber-50 border-amber-200 text-amber-900 font-bold';
+        feedback.textContent = `تم تسجيل حضور ${sw.name} اليوم بالفعل (تم منع التكرار).`;
+        return showToast('الحضور مسجل مسبقاً اليوم', true);
+      }
+
+      if (sw.remainingSessions <= 0) {
+        feedback.className = 'p-4 rounded-2xl border text-sm bg-rose-50 border-rose-200 text-rose-900 font-bold';
+        feedback.textContent = `رصيد حصص ${sw.name} انتهى (0 حصة) — يرجى تجديد الاشتراك.`;
+        return showToast('رصيد الحصص منتهٍ', true);
+      }
+
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      sw.remainingSessions -= 1;
+
+      const attRecord = {
+        id: 'att-' + Date.now(),
+        swimmerId: sw.id,
+        branchId: sw.branchId,
+        date: today,
+        time: timeStr
+      };
+      state.attendance.unshift(attRecord);
+
+      const whatsappMessage = buildWhatsAppMessage(sw, today);
+
+      triggerN8nWebhook({
+        event: 'attendance.recorded',
+        swimmer_name: sw.name,
+        swimmer_code: sw.code,
+        receipt_no: sw.receiptNo || '',
+        parent_phone: sw.phone,
+        coach_name: getCoachName(sw.coachId),
+        branch: getBranchName(sw.branchId),
+        remaining_sessions: sw.remainingSessions,
+        paid_amount: sw.paid || 0,
+        coach_note: sw.coachNote || '',
+        whatsapp_message: whatsappMessage,
+        date: today,
+        time: timeStr
+      });
+
+      saveState();
+      await Promise.all([upsertSwimmerCloud(sw), insertAttendanceCloud(attRecord)]);
+      renderAll();
+
+      feedback.className = 'p-4 rounded-2xl border text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
+      feedback.innerHTML = `
+        <p class="font-extrabold text-base">تم تسجيل حضور: ${sw.name}</p>
+        <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
+      `;
+      showToast(`تم تسجيل حضور ${sw.name}`);
     }
 
-    document.getElementById('openAddBtn').addEventListener('click', openAddModal);
-    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
-    document.getElementById('refreshBtn').addEventListener('click', loadData);
-
-    document.getElementById('quickCheckInBtn').addEventListener('click', () => {
-      checkInByCode(document.getElementById('quickCodeInput').value);
-    });
-    document.getElementById('quickCodeInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        checkInByCode(e.target.value);
-      }
-    });
-
-    document.getElementById('filterExpiringBtn').addEventListener('click', (e) => {
-      expiringOnly = !expiringOnly;
-      e.target.textContent = expiringOnly ? 'إلغاء فلتر قرب الانتهاء' : 'فلتر قرب الانتهاء (≤ حصتين)';
-      renderTable();
-    });
-
-    ['searchInput', 'branchFilter', 'divisionFilter', 'coachFilter'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        saveFilters();
-        renderTable();
-      });
-      document.getElementById(id).addEventListener('change', () => {
-        saveFilters();
-        renderTable();
-      });
-    });
-
-    document.getElementById('toggleScanBtn').addEventListener('click', async () => {
-      const box = document.getElementById('qrReader');
-      const btn = document.getElementById('toggleScanBtn');
-      if (scanning) {
-        if (html5Qr) await html5Qr.stop();
-        box.style.display = 'none';
-        btn.textContent = 'فتح الكاميرا';
-        scanning = false;
-        return;
-      }
-      if (!window.Html5Qrcode) {
-        showToast('مكتبة الكاميرا لم تُحمّل بعد.', 'err');
-        return;
-      }
-      box.style.display = 'block';
-      html5Qr = new Html5Qrcode('qrReader');
+    async function startCameraScanner() {
+      if (!window.Html5Qrcode) return showToast('مكتبة الكاميرا غير متاحة حالياً', true);
+      if (html5QrCode) return;
       try {
-        await html5Qr.start(
+        html5QrCode = new Html5Qrcode('qr-reader');
+        await html5QrCode.start(
           { facingMode: 'environment' },
           { fps: 10, qrbox: { width: 220, height: 220 } },
-          async (decodedText) => {
-            await checkInByCode(decodedText);
-          },
-          () => {}
+          (decodedText) => {
+            processAttendanceByCode(decodedText.trim());
+          }
         );
-        scanning = true;
-        btn.textContent = 'إغلاق الكاميرا';
-      } catch (err) {
-        box.style.display = 'none';
-        showToast('تعذر فتح الكاميرا — تأكد من إعطاء صلاحية الكاميرا للمتصفح.', 'err');
+        showToast('تم تشغيل كاميرا مسح QR');
+      } catch {
+        html5QrCode = null;
+        showToast('تعذر الوصول للكاميرا، تأكد من منح الإذن وفتح الرابط عبر HTTPS', true);
       }
-    });
+    }
 
-    window.addEventListener('DOMContentLoaded', loadData);
+    async function stopCameraScanner() {
+      if (!html5QrCode) return;
+      try {
+        await html5QrCode.stop();
+        await html5QrCode.clear();
+      } catch {}
+      html5QrCode = null;
+    }
+
+    function saveAutomationSettings() {
+      state.automation.webhookUrl = document.getElementById('n8n-webhook-url').value.trim();
+      state.automation.enabled = document.getElementById('n8n-enabled').checked;
+      state.automation.templates.attendance = document.getElementById('tpl-attendance').value.trim() || defaultState.automation.templates.attendance;
+      state.automation.templates.lowSessions = document.getElementById('tpl-low').value.trim() || defaultState.automation.templates.lowSessions;
+      state.automation.templates.noReceipt = document.getElementById('tpl-no-receipt').value.trim() || defaultState.automation.templates.noReceipt;
+      saveState();
+      renderAutomationPanel();
+      showToast('تم حفظ إعدادات الأتمتة والقوالب');
+    }
+
+    function triggerN8nWebhook(payload) {
+      if (!state.automation.enabled || !state.automation.webhookUrl) return;
+      const logEntry = {
+        id: 'log-' + Date.now(),
+        time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
+        summary: `${payload.swimmer_name} (${payload.branch}) — متبقي ${payload.remaining_sessions} حصص`,
+        status: 'جارٍ الإرسال'
+      };
+      state.automation.logs.unshift(logEntry);
+      state.automation.logs = state.automation.logs.slice(0, 25);
+
+      fetch(state.automation.webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(res => {
+          logEntry.status = res.ok ? 'تم الإرسال بنجاح' : `استجابة ${res.status}`;
+          saveState();
+          renderAutomationPanel();
+        })
+        .catch(() => {
+          logEntry.status = 'تعذر الوصول للرابط';
+          saveState();
+          renderAutomationPanel();
+        });
+    }
+
+    function sendTestWebhook() {
+      if (!state.automation.webhookUrl) return showToast('أدخل رابط Webhook أولاً', true);
+      const sampleSw = state.swimmers[0] || {
+        name: 'سباح تجريبي',
+        code: 'OSA-TEST',
+        receiptNo: '',
+        branchId: state.branches[0]?.id || 'br-october',
+        remainingSessions: 2,
+        paid: 500,
+        coachNote: ''
+      };
+      const today = new Date().toISOString().split('T')[0];
+      const prev = state.automation.enabled;
+      state.automation.enabled = true;
+      triggerN8nWebhook({
+        event: 'attendance.test',
+        swimmer_name: sampleSw.name,
+        swimmer_code: sampleSw.code,
+        receipt_no: sampleSw.receiptNo || '',
+        parent_phone: sampleSw.phone || '201000000000',
+        branch: getBranchName(sampleSw.branchId),
+        remaining_sessions: sampleSw.remainingSessions,
+        paid_amount: sampleSw.paid || 0,
+        coach_note: sampleSw.coachNote || '',
+        whatsapp_message: buildWhatsAppMessage(sampleSw, today),
+        date: today,
+        time: new Date().toTimeString().slice(0, 5)
+      });
+      state.automation.enabled = prev;
+      showToast('تم إرسال طلب اختبار إلى n8n');
+    }
+
+    function initCloudClient() {
+      cloudClient = null;
+      if (state.cloud.url && state.cloud.key && window.supabase) {
+        try {
+          cloudClient = window.supabase.createClient(state.cloud.url, state.cloud.key);
+        } catch {
+          cloudClient = null;
+        }
+      }
+    }
+
+    async function saveCloudSettings() {
+      state.cloud.url = document.getElementById('sb-url').value.trim();
+      state.cloud.key = document.getElementById('sb-key').value.trim();
+      initCloudClient();
+
+      if (!cloudClient) {
+        state.cloud.connected = false;
+        saveState();
+        renderAutomationPanel();
+        return showToast('أدخل رابط ومفتاح Supabase أولاً', true);
+      }
+
+      const res = await pullFromCloud(false);
+      if (res.ok) {
+        await pushAllLocalToCloud();
+        await pullFromCloud(false);
+        showToast('تم الربط والمزامنة مع Supabase بنجاح');
+      } else {
+        renderAutomationPanel();
+        showToast(`تعذر الاتصال بـ Supabase: ${res.reason}`, true);
+      }
+    }
+
+    async function syncToCloud() {
+      if (!cloudClient) return showToast('احفظ بيانات Supabase أولاً', true);
+      await pushAllLocalToCloud();
+      const res = await pullFromCloud(false);
+      showToast(res.ok ? 'تمت المزامنة الكاملة مع Supabase' : `تعذرت المزامنة: ${res.reason}`, !res.ok);
+    }
+
+    function renderAutomationPanel() {
+      document.getElementById('n8n-webhook-url').value = state.automation.webhookUrl || '';
+      document.getElementById('n8n-enabled').checked = Boolean(state.automation.enabled);
+      document.getElementById('tpl-attendance').value = state.automation.templates.attendance;
+      document.getElementById('tpl-low').value = state.automation.templates.lowSessions;
+      document.getElementById('tpl-no-receipt').value = state.automation.templates.noReceipt;
+
+      document.getElementById('sb-url').value = state.cloud.url || '';
+      document.getElementById('sb-key').value = state.cloud.key || '';
+
+      const badge = document.getElementById('cloud-badge');
+      const detail = document.getElementById('cloud-status-detail');
+      if (state.cloud.connected) {
+        badge.textContent = 'سحابي + محلي';
+        badge.className = 'text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        detail.textContent = 'متصل بالسحابة';
+        detail.className = 'text-xs font-bold text-emerald-600';
+      } else {
+        badge.textContent = 'محلي';
+        badge.className = 'text-[11px] px-2.5 py-1 rounded-full font-bold bg-slate-800 text-slate-300 border border-slate-700';
+        detail.textContent = 'وضع محلي نشط';
+        detail.className = 'text-xs font-bold text-slate-500';
+      }
+
+      const container = document.getElementById('automation-logs');
+      if (!state.automation.logs.length) {
+        container.innerHTML = `<p class="text-slate-400 text-center py-8">لا توجد إشعارات مرسلة بعد</p>`;
+        return;
+      }
+      container.innerHTML = state.automation.logs.map(l => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div>
+            <p class="font-bold text-slate-800">${l.summary}</p>
+            <p class="text-[11px] text-slate-400">${l.time}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full font-bold text-[11px] bg-sky-100 text-sky-800">${l.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      const selectedBranch = document.getElementById('branchFilter').value;
+      const swimmers = selectedBranch === 'ALL'
+        ? state.swimmers
+        : state.swimmers.filter(s => s.branchId === selectedBranch);
+
+      const attendance = selectedBranch === 'ALL'
+        ? state.attendance
+        : state.attendance.filter(a => a.branchId === selectedBranch);
+
+      const today = new Date().toISOString().split('T')[0];
+      const todayAtt = attendance.filter(a => a.date === today);
+      const lowSessions = swimmers.filter(s => s.remainingSessions <= 2);
+      const totalPaid = swimmers.reduce((acc, s) => acc + Number(s.paid || 0), 0);
+
+      document.getElementById('kpi-swimmers').textContent = swimmers.length;
+      document.getElementById('kpi-today').textContent = todayAtt.length;
+      document.getElementById('kpi-paid').textContent = `${totalPaid.toLocaleString()} ج.م`;
+      document.getElementById('kpi-low').textContent = lowSessions.length;
+
+      document.getElementById('recent-attendance-body').innerHTML = attendance.slice(0, 6).map(a => {
+        const sw = getSwimmerById(a.swimmerId);
+        return `
+          <tr>
+            <td class="p-3 font-bold text-slate-800">${sw ? sw.name : 'سباح محذوف'}</td>
+            <td class="p-3 font-mono text-xs text-sky-700">${sw ? sw.code : '-'}</td>
+            <td class="p-3 text-xs">${getBranchName(a.branchId)}</td>
+            <td class="p-3 font-mono text-xs text-slate-500">${a.time}</td>
+            <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700">${sw ? sw.remainingSessions : 0} حصة</span></td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="p-5 text-center text-slate-400">لا توجد عمليات حضور مسجلة</td></tr>`;
+
+      const alerts = [];
+      lowSessions.forEach(s => alerts.push({
+        type: 'amber',
+        title: `قرب انتهاء حصص: ${s.name}`,
+        desc: `${getBranchName(s.branchId)} • متبقي ${s.remainingSessions} حصص`
+      }));
+      swimmers.filter(s => !(s.receiptNo || '').trim()).forEach(s => alerts.push({
+        type: 'slate',
+        title: `بدون رقم إيصال: ${s.name}`,
+        desc: `${getBranchName(s.branchId)} • المدفوع ${Number(s.paid || 0).toLocaleString()} ج.م`
+      }));
+
+      document.getElementById('alerts-list').innerHTML = alerts.slice(0, 6).map(al => `
+        <div class="p-3 rounded-xl border ${al.type === 'amber' ? 'bg-amber-50/70 border-amber-200 text-amber-950' : 'bg-slate-50 border-slate-200 text-slate-800'}">
+          <p class="font-bold text-xs">${al.title}</p>
+          <p class="text-[11px] opacity-80 mt-0.5">${al.desc}</p>
+        </div>
+      `).join('') || `<p class="text-slate-400 text-xs text-center py-6">لا توجد تنبيهات عاجلة حالياً</p>`;
+
+      document.getElementById('full-attendance-body').innerHTML = attendance.map(a => {
+        const sw = getSwimmerById(a.swimmerId);
+        return `
+          <tr>
+            <td class="p-3 font-mono text-xs">${a.date}</td>
+            <td class="p-3 font-mono text-xs">${a.time}</td>
+            <td class="p-3 font-bold">${sw ? sw.name : 'سباح محذوف'}</td>
+            <td class="p-3 text-xs">${getBranchName(a.branchId)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="4" class="p-5 text-center text-slate-400">السجل فارغ</td></tr>`;
+
+      renderSchedulesGrid();
+      renderSwimmersTable();
+      renderCoachesGrid();
+      renderAutomationPanel();
+    }
+
+    function renderSwimmersTable() {
+      const selectedBranch = document.getElementById('branchFilter').value;
+      const query = (document.getElementById('search-swimmer')?.value || '').trim().toLowerCase();
+
+      const list = state.swimmers.filter(s => {
+        const matchBranch = selectedBranch === 'ALL' || s.branchId === selectedBranch;
+        const matchExpiring = !expiringFilterActive || Number(s.remainingSessions) <= 2;
+        const matchQuery = !query
+          || s.name.toLowerCase().includes(query)
+          || s.code.toLowerCase().includes(query)
+          || (s.receiptNo || '').toLowerCase().includes(query)
+          || (s.coachNote || '').toLowerCase().includes(query)
+          || getCoachName(s.coachId).toLowerCase().includes(query);
+        return matchBranch && matchExpiring && matchQuery;
+      });
+
+      document.getElementById('swimmers-body').innerHTML = list.map(s => {
+        const badgeStyle = s.remainingSessions <= 0
+          ? 'bg-rose-100 text-rose-700'
+          : s.remainingSessions <= 2
+            ? 'bg-amber-100 text-amber-700'
+            : 'bg-emerald-100 text-emerald-700';
+        const hasReceipt = Boolean((s.receiptNo || '').trim());
+        const noteHtml = (s.coachNote || '').trim()
+          ? `<div class="text-[11px] text-sky-700 font-semibold mt-0.5">📝 ${s.coachNote}</div>`
+          : '';
+
+        return `
+          <tr>
+            <td class="p-3 font-mono font-bold text-sky-700 text-xs">${s.code}</td>
+            <td class="p-3 font-mono text-xs">${hasReceipt ? `<span class="font-bold text-emerald-700">${s.receiptNo}</span>` : `<span class="text-amber-700 font-bold">بدون إيصال</span>`}</td>
+            <td class="p-3 font-bold text-slate-900">
+              <div>${s.name}</div>
+              ${noteHtml}
+            </td>
+            <td class="p-3 text-xs font-bold text-sky-900">${getCoachName(s.coachId)}</td>
+            <td class="p-3 text-xs">${s.category}</td>
+            <td class="p-3 text-xs">${s.scheduleId ? getScheduleLabel(s.scheduleId) : '-'}</td>
+            <td class="p-3 text-xs">${getBranchName(s.branchId)}</td>
+            <td class="p-3 font-mono text-xs" dir="ltr">${s.phone}</td>
+            <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeStyle}">${s.remainingSessions} / ${s.totalSessions}</span></td>
+            <td class="p-3 font-extrabold text-xs text-teal-700">${Number(s.paid || 0).toLocaleString()} ج.م</td>
+            <td class="p-3">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="openRenewModal('${s.id}')" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-lg transition">تجديد اشتراك</button>
+                <button onclick="openEditSwimmerModal('${s.id}')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-2.5 py-1 rounded-lg transition">تعديل</button>
+                <button onclick="openQrModal('${s.id}')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold px-2.5 py-1 rounded-lg transition">كارت QR</button>
+                <button onclick="deleteSwimmer('${s.id}')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-2.5 py-1 rounded-lg transition">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="11" class="p-6 text-center text-slate-400">لا يوجد سباحون مطابقون</td></tr>`;
+    }
+
+    function downloadCSV(filename, headers, rows) {
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSwimmersCSV() {
+      const headers = ['الكود', 'رقم الإيصال', 'الاسم', 'الكابتن', 'القسم', 'الميعاد', 'الفرع', 'رقم ولي الأمر', 'الحصص المتبقية', 'إجمالي الحصص', 'المدفوع', 'ملاحظة الكابتن'];
+      const rows = state.swimmers.map(s => [
+        s.code, s.receiptNo || '', s.name, getCoachName(s.coachId), s.category, s.scheduleId ? getScheduleLabel(s.scheduleId) : '', getBranchName(s.branchId), s.phone, s.remainingSessions, s.totalSessions, s.paid || 0, s.coachNote || ''
+      ]);
+      downloadCSV('osa-swimmers.csv', headers, rows);
+    }
+
+    function exportAttendanceCSV() {
+      const headers = ['التاريخ', 'الوقت', 'الكود', 'السباح', 'الفرع'];
+      const rows = state.attendance.map(a => {
+        const sw = getSwimmerById(a.swimmerId);
+        return [a.date, a.time, sw?.code || '', sw?.name || 'محذوف', getBranchName(a.branchId)];
+      });
+      downloadCSV('osa-attendance.csv', headers, rows);
+    }
+
+    initCloudClient();
+    syncBranchSelects();
+    syncScheduleSelect();
+    renderCoachScheduleCheckboxes();
+    renderAll();
+    if (cloudClient) {
+      pullFromCloud(false);
+    }
   </script>
 </body>
 </html>
