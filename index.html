@@ -249,7 +249,8 @@
         </div>
 
         <form onsubmit="addCoach(event)" class="space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="coach-code" type="text" required placeholder="كود الكابتن (مثال: C-101)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold outline-none focus:border-sky-500" />
             <input id="coach-name" type="text" required placeholder="اسم الكابتن (مثال: كابتن يوسف محمد)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
             <input id="coach-phone" type="text" placeholder="رقم التليفون (اختياري)" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500" />
             <select id="coach-branch" class="border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white"></select>
@@ -422,17 +423,17 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تأكيد الحضور</label>
-            <textarea id="tpl-attendance" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <textarea id="tpl-attendance" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه قرب انتهاء الحصص (≤ 2)</label>
-            <textarea id="tpl-low" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <textarea id="tpl-low" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه عدم تسجيل إيصال</label>
-            <textarea id="tpl-no-receipt" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <textarea id="tpl-no-receipt" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/70">
@@ -538,14 +539,18 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">تعديل بيانات ومواعيد المدرب</h3>
-          <p class="text-xs text-slate-500">عدّل اسم الكابتن أو الفرع أو المواعيد والمجموعات التي ينزل بها.</p>
+          <p class="text-xs text-slate-500">عدّل كود أو اسم الكابتن أو الفرع أو المواعيد والمجموعات التي ينزل بها.</p>
         </div>
         <button onclick="closeEditCoachModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2 rounded-xl text-xs transition">إغلاق</button>
       </div>
 
       <form onsubmit="saveEditedCoach(event)" class="space-y-4">
         <input id="edit-coach-id" type="hidden" />
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="edit-coach-code" class="block text-[11px] font-bold text-slate-600 mb-1">كود الكابتن</label>
+            <input id="edit-coach-code" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-mono font-bold outline-none focus:border-sky-500" />
+          </div>
           <div>
             <label for="edit-coach-name" class="block text-[11px] font-bold text-slate-600 mb-1">اسم الكابتن</label>
             <input id="edit-coach-name" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500" />
@@ -800,6 +805,7 @@
     const defaultCoaches = [
       {
         id: 'coach-youssef',
+        code: 'C-101',
         name: 'كابتن يوسف محمد',
         phone: '',
         branchId: 'ALL',
@@ -893,7 +899,7 @@
             ? parsed.schedules
             : structuredClone(defaultSchedules),
           coaches: Array.isArray(parsed.coaches) && parsed.coaches.length
-            ? parsed.coaches
+            ? parsed.coaches.map(c => ({ ...c, code: c.code || '' }))
             : structuredClone(defaultCoaches),
           swimmers: Array.isArray(parsed.swimmers)
             ? parsed.swimmers.map(sw => ({ ...sw, coachNote: sw.coachNote || sw.coach_note || '' }))
@@ -946,6 +952,7 @@
       if (!cloudClient) return;
       await cloudClient.from('coaches').upsert([{
         id: c.id,
+        code: c.code || '',
         name: c.name,
         phone: c.phone || '',
         branch_id: c.branchId || 'ALL',
@@ -1035,6 +1042,7 @@
         if (Array.isArray(coRes.data) && coRes.data.length) {
           state.coaches = coRes.data.map(c => ({
             id: c.id,
+            code: c.code || '',
             name: c.name,
             phone: c.phone || '',
             branchId: c.branch_id || 'ALL',
@@ -1124,7 +1132,7 @@
               ? parsed.schedules
               : structuredClone(defaultSchedules),
             coaches: Array.isArray(parsed.coaches) && parsed.coaches.length
-              ? parsed.coaches
+              ? parsed.coaches.map(c => ({ ...c, code: c.code || '' }))
               : structuredClone(defaultCoaches),
             swimmers: parsed.swimmers.map(sw => ({ ...sw, coachNote: sw.coachNote || sw.coach_note || '' })),
             automation: {
@@ -1362,6 +1370,7 @@
 
       syncBranchSelects();
       document.getElementById('edit-coach-id').value = coach.id;
+      document.getElementById('edit-coach-code').value = coach.code || '';
       document.getElementById('edit-coach-name').value = coach.name;
       document.getElementById('edit-coach-phone').value = coach.phone || '';
       document.getElementById('edit-coach-branch').value = coach.branchId || 'ALL';
@@ -1387,9 +1396,16 @@
       const coach = state.coaches.find(c => c.id === id);
       if (!coach) return;
 
+      const code = document.getElementById('edit-coach-code').value.trim().toUpperCase();
+      if (!code) return showToast('اكتب كود الكابتن أولاً', true);
+      if (state.coaches.some(c => c.id !== id && (c.code || '').toUpperCase() === code)) {
+        return showToast('هذا الكود مستخدم لمدرب آخر بالفعل', true);
+      }
+
       const name = document.getElementById('edit-coach-name').value.trim();
       if (!name) return showToast('اكتب اسم الكابتن أولاً', true);
 
+      coach.code = code;
       coach.name = name;
       coach.phone = document.getElementById('edit-coach-phone').value.trim();
       coach.branchId = document.getElementById('edit-coach-branch').value;
@@ -1406,12 +1422,19 @@
 
     async function addCoach(e) {
       e.preventDefault();
+      const code = document.getElementById('coach-code').value.trim().toUpperCase();
+      if (!code) return showToast('اكتب كود الكابتن أولاً', true);
+      if (state.coaches.some(c => (c.code || '').toUpperCase() === code)) {
+        return showToast('هذا الكود مستخدم لمدرب آخر بالفعل', true);
+      }
+
       const name = document.getElementById('coach-name').value.trim();
       if (!name) return showToast('اكتب اسم الكابتن أولاً', true);
 
       const selectedSchedules = Array.from(document.querySelectorAll('input[name="coach-sch"]:checked')).map(el => el.value);
       const newCoach = {
         id: 'coach-' + Date.now(),
+        code,
         name,
         phone: document.getElementById('coach-phone').value.trim(),
         branchId: document.getElementById('coach-branch').value,
@@ -1424,7 +1447,7 @@
       await upsertCoachCloud(newCoach);
       syncCoachSelect();
       renderCoachesGrid();
-      showToast(`تمت إضافة ${newCoach.name}`);
+      showToast(`تمت إضافة ${newCoach.name} (${newCoach.code})`);
     }
 
     async function deleteCoach(coachId) {
@@ -1463,7 +1486,10 @@
                   <button onclick="deleteCoach('${c.id}')" class="text-xs text-slate-400 hover:text-rose-600 font-bold transition">حذف</button>
                 </div>
               </div>
-              <h3 class="text-base font-extrabold text-slate-900">${c.name}</h3>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${c.code ? `<span class="font-mono text-xs font-extrabold bg-slate-100 text-slate-800 border border-slate-200 px-2.5 py-0.5 rounded-lg">${c.code}</span>` : ''}
+                <h3 class="text-base font-extrabold text-slate-900">${c.name}</h3>
+              </div>
               ${c.phone ? `<p class="text-xs font-mono text-slate-600" dir="ltr">${c.phone}</p>` : ''}
               <p class="text-[11px] text-slate-500 font-semibold">الفرع: ${getBranchName(c.branchId)}</p>
               <div class="pt-1 flex flex-wrap gap-1.5">
@@ -1933,20 +1959,6 @@
       return msg.trim();
     }
 
-    function normalizeWhatsAppPhone(rawPhone) {
-      const digits = String(rawPhone || '').replace(/\D+/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('20')) return digits;
-      if (digits.startsWith('0')) return '20' + digits.slice(1);
-      return '20' + digits;
-    }
-
-    function buildWhatsAppUrl(phone, messageText) {
-      const cleanPhone = normalizeWhatsAppPhone(phone);
-      if (!cleanPhone) return '';
-      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText || '')}`;
-    }
-
     function handleAttendanceSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('scan-code-input');
@@ -1970,20 +1982,8 @@
       const today = new Date().toISOString().split('T')[0];
       const alreadyPresent = state.attendance.some(a => a.swimmerId === sw.id && a.date === today);
       if (alreadyPresent) {
-        const waUrlExisting = buildWhatsAppUrl(sw.phone, buildWhatsAppMessage(sw, today));
-        const waBtnExisting = waUrlExisting
-          ? `<a href="${waUrlExisting}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow transition shrink-0">واتساب</a>`
-          : '';
         feedback.className = 'p-4 rounded-2xl border text-sm bg-amber-50 border-amber-200 text-amber-900 font-bold';
-        feedback.innerHTML = `
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <p class="font-extrabold">${sw.name} (${sw.code})</p>
-              <p class="text-xs mt-0.5 font-semibold">تم تسجيل الحضور اليوم بالفعل (تم منع التكرار).</p>
-            </div>
-            ${waBtnExisting}
-          </div>
-        `;
+        feedback.textContent = `تم تسجيل حضور ${sw.name} اليوم بالفعل (تم منع التكرار).`;
         return showToast('الحضور مسجل مسبقاً اليوم', true);
       }
 
@@ -2007,7 +2007,6 @@
       state.attendance.unshift(attRecord);
 
       const whatsappMessage = buildWhatsAppMessage(sw, today);
-      const waUrl = buildWhatsAppUrl(sw.phone, whatsappMessage);
 
       triggerN8nWebhook({
         event: 'attendance.recorded',
@@ -2029,19 +2028,10 @@
       await Promise.all([upsertSwimmerCloud(sw), insertAttendanceCloud(attRecord)]);
       renderAll();
 
-      const waButtonHtml = waUrl
-        ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow transition shrink-0">واتساب</a>`
-        : `<span class="text-[11px] text-rose-700 font-bold">رقم ولي الأمر غير صالح</span>`;
-
       feedback.className = 'p-4 rounded-2xl border text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
       feedback.innerHTML = `
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <p class="font-extrabold text-base">تم تسجيل حضور: ${sw.name} <span class="text-xs font-mono text-emerald-800">(${sw.code})</span></p>
-            <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
-          </div>
-          ${waButtonHtml}
-        </div>
+        <p class="font-extrabold text-base">تم تسجيل حضور: ${sw.name}</p>
+        <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
       `;
       showToast(`تم تسجيل حضور ${sw.name}`);
     }
