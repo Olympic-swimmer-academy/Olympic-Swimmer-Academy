@@ -422,17 +422,17 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تأكيد الحضور</label>
-            <textarea id="tpl-attendance" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <textarea id="tpl-attendance" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه قرب انتهاء الحصص (≤ 2)</label>
-            <textarea id="tpl-low" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <textarea id="tpl-low" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه عدم تسجيل إيصال</label>
-            <textarea id="tpl-no-receipt" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <textarea id="tpl-no-receipt" rows="2" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/70">
@@ -1933,6 +1933,20 @@
       return msg.trim();
     }
 
+    function normalizeWhatsAppPhone(rawPhone) {
+      const digits = String(rawPhone || '').replace(/\D+/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('20')) return digits;
+      if (digits.startsWith('0')) return '20' + digits.slice(1);
+      return '20' + digits;
+    }
+
+    function buildWhatsAppUrl(phone, messageText) {
+      const cleanPhone = normalizeWhatsAppPhone(phone);
+      if (!cleanPhone) return '';
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageText || '')}`;
+    }
+
     function handleAttendanceSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('scan-code-input');
@@ -1956,8 +1970,20 @@
       const today = new Date().toISOString().split('T')[0];
       const alreadyPresent = state.attendance.some(a => a.swimmerId === sw.id && a.date === today);
       if (alreadyPresent) {
+        const waUrlExisting = buildWhatsAppUrl(sw.phone, buildWhatsAppMessage(sw, today));
+        const waBtnExisting = waUrlExisting
+          ? `<a href="${waUrlExisting}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2 rounded-xl text-xs shadow transition shrink-0">واتساب</a>`
+          : '';
         feedback.className = 'p-4 rounded-2xl border text-sm bg-amber-50 border-amber-200 text-amber-900 font-bold';
-        feedback.textContent = `تم تسجيل حضور ${sw.name} اليوم بالفعل (تم منع التكرار).`;
+        feedback.innerHTML = `
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <p class="font-extrabold">${sw.name} (${sw.code})</p>
+              <p class="text-xs mt-0.5 font-semibold">تم تسجيل الحضور اليوم بالفعل (تم منع التكرار).</p>
+            </div>
+            ${waBtnExisting}
+          </div>
+        `;
         return showToast('الحضور مسجل مسبقاً اليوم', true);
       }
 
@@ -1981,6 +2007,7 @@
       state.attendance.unshift(attRecord);
 
       const whatsappMessage = buildWhatsAppMessage(sw, today);
+      const waUrl = buildWhatsAppUrl(sw.phone, whatsappMessage);
 
       triggerN8nWebhook({
         event: 'attendance.recorded',
@@ -2002,10 +2029,19 @@
       await Promise.all([upsertSwimmerCloud(sw), insertAttendanceCloud(attRecord)]);
       renderAll();
 
+      const waButtonHtml = waUrl
+        ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow transition shrink-0">واتساب</a>`
+        : `<span class="text-[11px] text-rose-700 font-bold">رقم ولي الأمر غير صالح</span>`;
+
       feedback.className = 'p-4 rounded-2xl border text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
       feedback.innerHTML = `
-        <p class="font-extrabold text-base">تم تسجيل حضور: ${sw.name}</p>
-        <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div>
+            <p class="font-extrabold text-base">تم تسجيل حضور: ${sw.name} <span class="text-xs font-mono text-emerald-800">(${sw.code})</span></p>
+            <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
+          </div>
+          ${waButtonHtml}
+        </div>
       `;
       showToast(`تم تسجيل حضور ${sw.name}`);
     }
