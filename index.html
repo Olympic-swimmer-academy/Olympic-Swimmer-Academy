@@ -107,6 +107,84 @@
       }
       .no-print { display: none !important; }
     }
+    /* ===== تأثيرات مستوحاة من Magic UI ===== */
+
+    /* Dot Pattern */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image: radial-gradient(rgba(2, 132, 199, 0.18) 1px, transparent 1px);
+      background-size: 22px 22px;
+      -webkit-mask-image: radial-gradient(circle at 50% 0, #000, transparent 75%);
+      mask-image: radial-gradient(circle at 50% 0, #000, transparent 75%);
+    }
+
+    /* Meteors */
+    header { overflow: hidden; }
+    header > div { position: relative; z-index: 1; }
+    .meteor {
+      position: absolute; width: 2px; height: 2px; border-radius: 50%;
+      background: #a5f3fc; opacity: 0; pointer-events: none;
+      animation: meteor linear infinite;
+    }
+    .meteor::after {
+      content: ''; position: absolute; top: 0; left: 2px; width: 60px; height: 1px;
+      background: linear-gradient(90deg, #67e8f9, transparent);
+    }
+    @keyframes meteor {
+      0% { transform: rotate(-30deg) translateX(0); opacity: 0.8; }
+      100% { transform: rotate(-30deg) translateX(-360px); opacity: 0; }
+    }
+
+    /* Magic Card */
+    .glass-card { position: relative; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .glass-card, html.dark .glass-card {
+      background-image: radial-gradient(280px circle at var(--mx, -500px) var(--my, -500px), rgba(14, 165, 233, 0.13), transparent 70%);
+    }
+    #schedules-grid > .glass-card:hover,
+    #coaches-grid > .glass-card:hover,
+    #tab-dashboard > .grid:first-child > .glass-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 30px -12px rgba(2, 132, 199, 0.3);
+    }
+
+    /* Border Beam: كارت مسح الكود */
+    @property --beam { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+    #tab-attendance .glass-card:first-child::before {
+      content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 2px;
+      background: conic-gradient(from var(--beam), transparent 0 75%, #0ea5e9 88%, #10b981 96%, transparent);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      pointer-events: none; animation: beam 5s linear infinite;
+    }
+    @keyframes beam { to { --beam: 360deg; } }
+
+    /* Shimmer Button */
+    main form button[type="submit"] { position: relative; overflow: hidden; }
+    main form button[type="submit"]::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.35) 50%, transparent 60%);
+      transform: translateX(-100%); animation: shimmer 3.5s ease-in-out infinite;
+    }
+    @keyframes shimmer { 60%, 100% { transform: translateX(100%); } }
+
+    /* Blur Fade */
+    main > section > * { animation: blurFade 0.45s ease backwards; }
+    main > section > :nth-child(2) { animation-delay: 0.1s; }
+    div.fixed.inset-0 > div { animation: popIn 0.25s ease backwards; }
+    @keyframes blurFade { from { opacity: 0; transform: translateY(10px); filter: blur(5px); } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.95); } }
+
+    /* Confetti */
+    .confetti { position: fixed; top: 45%; left: 50%; width: 8px; height: 12px; z-index: 60; pointer-events: none; }
+
+    @media print {
+      *, *::before, *::after { animation: none !important; }
+      body::before, .confetti, .meteor { display: none !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .meteor { display: none; }
+    }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen transition-colors">
@@ -339,7 +417,7 @@
 
           <div>
             <label for="sw-category" class="block text-[11px] font-bold text-slate-500 mb-1">القسم</label>
-            <select id="sw-category" onchange="syncScheduleSelect()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white font-bold">
+            <select id="sw-category" onchange="handleCategoryChange()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-white font-bold">
               <option value="المدارس">المدارس</option>
               <option value="الحرة">الحرة</option>
               <option value="الزعانف">الزعانف</option>
@@ -348,6 +426,11 @@
               <option value="السيدات">السيدات</option>
               <option value="استارات">استارات</option>
             </select>
+          </div>
+
+          <div id="sw-school-level-wrap">
+            <label for="sw-school-level" class="block text-[11px] font-bold text-sky-700 mb-1">Level</label>
+            <select id="sw-school-level" class="w-full border border-sky-200 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:border-sky-500 bg-sky-50/40 font-bold text-slate-800"></select>
           </div>
 
           <div>
@@ -378,7 +461,7 @@
             <button type="button" id="expiring-filter-btn" onclick="toggleExpiringFilter()" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold px-3.5 py-2 rounded-xl transition">
               قرب انتهاء الاشتراك (≤ 2)
             </button>
-            <input id="search-swimmer" oninput="renderSwimmersTable()" type="text" placeholder="بحث بالاسم أو الكود أو الإيصال أو الكابتن..." class="border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500 w-64" />
+            <input id="search-swimmer" oninput="renderSwimmersTable()" type="text" placeholder="بحث بالاسم أو الكود أو الإيصال أو Level..." class="border border-slate-200 rounded-xl px-3.5 py-2 text-xs outline-none focus:border-sky-500 w-64" />
             <button type="button" onclick="exportSwimmersCSV()" class="text-xs bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl transition">تصدير CSV</button>
           </div>
         </div>
@@ -391,7 +474,7 @@
                 <th class="p-3">رقم الإيصال</th>
                 <th class="p-3">السباح وملاحظة الكابتن</th>
                 <th class="p-3">الكابتن</th>
-                <th class="p-3">القسم</th>
+                <th class="p-3">القسم / Level</th>
                 <th class="p-3">الميعاد / المجموعة</th>
                 <th class="p-3">الفرع</th>
                 <th class="p-3">ولي الأمر</th>
@@ -412,7 +495,7 @@
         <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
           <h2 class="text-lg font-extrabold text-slate-900">إعدادات n8n وقوالب الواتساب</h2>
           <p class="text-xs text-slate-500 leading-relaxed">
-            المتغيرات المتاحة داخل القوالب: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{name}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{code}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{branch}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{remaining}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{paid}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{date}</code>.
+            المتغيرات المتاحة داخل القوالب: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{name}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{code}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{branch}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{level}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{remaining}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{paid}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{date}</code>.
           </p>
 
           <div>
@@ -623,7 +706,7 @@
 
         <div>
           <label for="edit-sw-category" class="block text-[11px] font-bold text-slate-600 mb-1">القسم</label>
-          <select id="edit-sw-category" onchange="syncEditScheduleSelect()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white font-bold">
+          <select id="edit-sw-category" onchange="handleEditCategoryChange()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-white font-bold">
             <option value="المدارس">المدارس</option>
             <option value="الحرة">الحرة</option>
             <option value="الزعانف">الزعانف</option>
@@ -632,6 +715,11 @@
             <option value="السيدات">السيدات</option>
             <option value="استارات">استارات</option>
           </select>
+        </div>
+
+        <div id="edit-sw-school-level-wrap">
+          <label for="edit-sw-school-level" class="block text-[11px] font-bold text-sky-700 mb-1">Level</label>
+          <select id="edit-sw-school-level" class="w-full border border-sky-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 bg-sky-50/40 font-bold text-slate-800"></select>
         </div>
 
         <div>
@@ -771,6 +859,59 @@
     const STORAGE_KEY = 'osa_academy_v2_11_state';
     const DARK_MODE_KEY = 'osa_admin_dark_mode';
 
+    const SCHOOL_LEVELS = [
+      { rank: 1, name: 'Star' },
+      { rank: 2, name: 'Penguin' },
+      { rank: 3, name: 'Turtle' },
+      { rank: 4, name: 'Fish' },
+      { rank: 5, name: 'Octopus' }
+    ];
+
+    const SCHOOL_LEVEL_OPTIONS = SCHOOL_LEVELS.flatMap(lvl => ([
+      `Level ${lvl.rank} - ${lvl.name} | A`,
+      `Level ${lvl.rank} - ${lvl.name} | B`
+    ]));
+
+    function populateSchoolLevelSelect(selectId, selectedValue = '') {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      el.innerHTML =
+        `<option value="">-- Select Level --</option>` +
+        SCHOOL_LEVEL_OPTIONS.map(opt => `<option value="${opt}">${opt}</option>`).join('');
+      if (selectedValue && SCHOOL_LEVEL_OPTIONS.includes(selectedValue)) {
+        el.value = selectedValue;
+      } else {
+        el.value = '';
+      }
+    }
+
+    function syncSchoolLevelVisibility(categoryValue, wrapId, selectId, selectedValue = '') {
+      const wrap = document.getElementById(wrapId);
+      const select = document.getElementById(selectId);
+      const isSchools = categoryValue === 'المدارس';
+      if (wrap) wrap.classList.toggle('hidden', !isSchools);
+      if (select) {
+        select.required = isSchools;
+        if (!isSchools) {
+          select.value = '';
+        } else if (selectedValue) {
+          select.value = selectedValue;
+        }
+      }
+    }
+
+    function handleCategoryChange() {
+      const cat = document.getElementById('sw-category')?.value || '';
+      syncSchoolLevelVisibility(cat, 'sw-school-level-wrap', 'sw-school-level');
+      syncScheduleSelect();
+    }
+
+    function handleEditCategoryChange() {
+      const cat = document.getElementById('edit-sw-category')?.value || '';
+      syncSchoolLevelVisibility(cat, 'edit-sw-school-level-wrap', 'edit-sw-school-level');
+      syncEditScheduleSelect();
+    }
+
     function applyDarkMode(isDark) {
       document.documentElement.classList.toggle('dark', Boolean(isDark));
       const btn = document.getElementById('dark-mode-btn');
@@ -831,6 +972,7 @@
           scheduleId: 'sch-1',
           coachId: 'coach-youssef',
           category: 'المدارس',
+          schoolLevel: 'Level 1 - Star | A',
           totalSessions: 12,
           remainingSessions: 9,
           paid: 1200,
@@ -846,6 +988,7 @@
           scheduleId: 'sch-9',
           coachId: '',
           category: 'السيدات',
+          schoolLevel: '',
           totalSessions: 8,
           remainingSessions: 2,
           paid: 800,
@@ -878,6 +1021,14 @@
       }
     };
 
+    function normalizeSwimmer(sw) {
+      return {
+        ...sw,
+        schoolLevel: sw.category === 'المدارس' ? (sw.schoolLevel || sw.school_level || '') : '',
+        coachNote: sw.coachNote || sw.coach_note || ''
+      };
+    }
+
     let state = loadState();
     let html5QrCode = null;
     let cloudClient = null;
@@ -902,7 +1053,7 @@
             ? parsed.coaches.map(c => ({ ...c, code: c.code || '' }))
             : structuredClone(defaultCoaches),
           swimmers: Array.isArray(parsed.swimmers)
-            ? parsed.swimmers.map(sw => ({ ...sw, coachNote: sw.coachNote || sw.coach_note || '' }))
+            ? parsed.swimmers.map(normalizeSwimmer)
             : structuredClone(defaultState.swimmers),
           automation: {
             ...structuredClone(defaultState.automation),
@@ -967,7 +1118,7 @@
 
     async function upsertSwimmerCloud(sw) {
       if (!cloudClient) return;
-      const baseRow = {
+      const fullRow = {
         id: sw.id,
         code: sw.code,
         receipt_no: sw.receiptNo || '',
@@ -977,15 +1128,17 @@
         schedule_id: sw.scheduleId || '',
         coach_id: sw.coachId || '',
         category: sw.category,
+        school_level: sw.category === 'المدارس' ? (sw.schoolLevel || '') : '',
         total_sessions: Number(sw.totalSessions || 8),
         remaining_sessions: Number(sw.remainingSessions || 0),
         paid: Number(sw.paid || 0),
         coach_note: sw.coachNote || ''
       };
-      const res = await cloudClient.from('swimmers').upsert([baseRow], { onConflict: 'id' });
+      const res = await cloudClient.from('swimmers').upsert([fullRow], { onConflict: 'id' });
       if (res.error) {
-        const fallbackRow = { ...baseRow };
+        const fallbackRow = { ...fullRow };
         delete fallbackRow.coach_note;
+        delete fallbackRow.school_level;
         await cloudClient.from('swimmers').upsert([fallbackRow], { onConflict: 'id' });
       }
     }
@@ -1050,7 +1203,7 @@
           }));
         }
         if (Array.isArray(swRes.data)) {
-          state.swimmers = swRes.data.map(sw => ({
+          state.swimmers = swRes.data.map(sw => normalizeSwimmer({
             id: sw.id,
             code: sw.code,
             receiptNo: sw.receipt_no || '',
@@ -1060,6 +1213,7 @@
             scheduleId: sw.schedule_id || '',
             coachId: sw.coach_id || '',
             category: sw.category,
+            schoolLevel: sw.school_level || '',
             totalSessions: Number(sw.total_sessions || 8),
             remainingSessions: Number(sw.remaining_sessions || 0),
             paid: Number(sw.paid || 0),
@@ -1079,7 +1233,7 @@
         state.cloud.connected = true;
         saveState();
         syncBranchSelects();
-        syncScheduleSelect();
+        handleCategoryChange();
         renderCoachScheduleCheckboxes();
         renderAll();
         if (showMessage) showToast('تمت المزامنة مع Supabase بنجاح');
@@ -1134,7 +1288,7 @@
             coaches: Array.isArray(parsed.coaches) && parsed.coaches.length
               ? parsed.coaches.map(c => ({ ...c, code: c.code || '' }))
               : structuredClone(defaultCoaches),
-            swimmers: parsed.swimmers.map(sw => ({ ...sw, coachNote: sw.coachNote || sw.coach_note || '' })),
+            swimmers: parsed.swimmers.map(normalizeSwimmer),
             automation: {
               ...structuredClone(defaultState.automation),
               ...(parsed.automation || {}),
@@ -1152,7 +1306,7 @@
           initCloudClient();
           if (cloudClient) await pushAllLocalToCloud();
           syncBranchSelects();
-          syncScheduleSelect();
+          handleCategoryChange();
           renderCoachScheduleCheckboxes();
           renderAll();
           showToast('تمت استعادة النسخة الاحتياطية بنجاح');
@@ -1512,6 +1666,8 @@
       document.getElementById('edit-sw-receipt').value = sw.receiptNo || '';
       document.getElementById('edit-sw-branch').value = sw.branchId;
       document.getElementById('edit-sw-category').value = sw.category;
+      populateSchoolLevelSelect('edit-sw-school-level', sw.schoolLevel || '');
+      syncSchoolLevelVisibility(sw.category, 'edit-sw-school-level-wrap', 'edit-sw-school-level', sw.schoolLevel || '');
       syncEditScheduleSelect(sw.scheduleId || '', sw.coachId || '');
       document.getElementById('edit-sw-remaining').value = sw.remainingSessions;
       document.getElementById('edit-sw-total').value = sw.totalSessions;
@@ -1539,6 +1695,15 @@
         return showToast('هذا الكود مستخدم لسباح آخر بالفعل', true);
       }
 
+      const category = document.getElementById('edit-sw-category').value;
+      const schoolLevel = category === 'المدارس'
+        ? (document.getElementById('edit-sw-school-level')?.value || '').trim()
+        : '';
+
+      if (category === 'المدارس' && !schoolLevel) {
+        return showToast('Please select Level', true);
+      }
+
       const remainingSessions = Math.max(0, Number(document.getElementById('edit-sw-remaining').value || 0));
       const totalSessions = Math.max(1, Number(document.getElementById('edit-sw-total').value || 8));
       const paid = Math.max(0, Number(document.getElementById('edit-sw-paid').value || 0));
@@ -1548,7 +1713,8 @@
       sw.code = newCode;
       sw.receiptNo = document.getElementById('edit-sw-receipt').value.trim();
       sw.branchId = document.getElementById('edit-sw-branch').value;
-      sw.category = document.getElementById('edit-sw-category').value;
+      sw.category = category;
+      sw.schoolLevel = schoolLevel;
       sw.scheduleId = document.getElementById('edit-sw-schedule').value || '';
       sw.coachId = document.getElementById('edit-sw-coach').value || '';
       sw.remainingSessions = remainingSessions;
@@ -1602,6 +1768,7 @@
       closeRenewModal();
       renderAll();
       showToast(`تم تجديد اشتراك ${sw.name} (+${added} حصص)`);
+      celebrate();
     }
 
     async function deleteSwimmer(swimmerId) {
@@ -1749,9 +1916,15 @@
 
       document.getElementById('gm-table-body').innerHTML = filteredList.map(sw => {
         const hasReceipt = Boolean((sw.receiptNo || '').trim());
+        const levelTag = sw.category === 'المدارس' && sw.schoolLevel
+          ? `<div class="text-[11px] text-sky-700 font-bold mt-0.5">${sw.schoolLevel}</div>`
+          : '';
         return `
           <tr>
-            <td class="p-3 font-bold text-slate-900">${sw.name}</td>
+            <td class="p-3 font-bold text-slate-900">
+              <div>${sw.name}</div>
+              ${levelTag}
+            </td>
             <td class="p-3"><span class="text-xs font-bold bg-sky-50 text-sky-800 border border-sky-100 px-2.5 py-1 rounded-lg">${getCoachName(sw.coachId)}</span></td>
             <td class="p-3">
               ${hasReceipt
@@ -1867,6 +2040,14 @@
         return showToast('كود الباركود/QR مستخدم لسباح آخر', true);
       }
       const category = document.getElementById('sw-category').value;
+      const schoolLevel = category === 'المدارس'
+        ? (document.getElementById('sw-school-level')?.value || '').trim()
+        : '';
+
+      if (category === 'المدارس' && !schoolLevel) {
+        return showToast('Please select Level', true);
+      }
+
       const scheduleId = document.getElementById('sw-schedule').value || '';
       const coachId = document.getElementById('sw-coach').value || '';
       const totalSessions = Math.max(1, Number(document.getElementById('sw-sessions').value || 8));
@@ -1881,6 +2062,7 @@
         scheduleId,
         coachId,
         category,
+        schoolLevel,
         totalSessions,
         remainingSessions: totalSessions,
         paid: Math.max(0, Number(document.getElementById('sw-paid').value || 0)),
@@ -1890,11 +2072,14 @@
       e.target.reset();
       document.getElementById('sw-sessions').value = 8;
       document.getElementById('sw-category').value = category;
+      populateSchoolLevelSelect('sw-school-level');
+      syncSchoolLevelVisibility(category, 'sw-school-level-wrap', 'sw-school-level');
       saveState();
       await upsertSwimmerCloud(newSwimmer);
       syncScheduleSelect();
       renderAll();
       showToast(`تم تسجيل ${newSwimmer.name} بنجاح`);
+      celebrate();
     }
 
     function toggleExpiringFilter() {
@@ -1915,7 +2100,8 @@
       document.getElementById('card-branch').textContent = getBranchName(sw.branchId);
       document.getElementById('card-schedule').textContent = sw.scheduleId ? getScheduleLabel(sw.scheduleId) : '';
       document.getElementById('card-coach').textContent = sw.coachId ? `الكابتن: ${getCoachName(sw.coachId)}` : '';
-      document.getElementById('card-category').textContent = `القسم: ${sw.category} • ولي الأمر: ${sw.phone}`;
+      const levelText = sw.category === 'المدارس' && sw.schoolLevel ? ` • Level: ${sw.schoolLevel}` : '';
+      document.getElementById('card-category').textContent = `القسم: ${sw.category}${levelText} • ولي الأمر: ${sw.phone}`;
       document.getElementById('card-code').textContent = sw.code;
 
       const qrBox = document.getElementById('card-qr-box');
@@ -1942,6 +2128,7 @@
         .replaceAll('{name}', sw.name)
         .replaceAll('{code}', sw.code)
         .replaceAll('{branch}', getBranchName(sw.branchId))
+        .replaceAll('{level}', sw.schoolLevel || '-')
         .replaceAll('{remaining}', String(sw.remainingSessions))
         .replaceAll('{paid}', String(sw.paid || 0))
         .replaceAll('{date}', dateStr);
@@ -2015,6 +2202,8 @@
         receipt_no: sw.receiptNo || '',
         parent_phone: sw.phone,
         coach_name: getCoachName(sw.coachId),
+        category: sw.category,
+        school_level: sw.schoolLevel || '',
         branch: getBranchName(sw.branchId),
         remaining_sessions: sw.remainingSessions,
         paid_amount: sw.paid || 0,
@@ -2034,6 +2223,7 @@
         <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
       `;
       showToast(`تم تسجيل حضور ${sw.name}`);
+      celebrate();
     }
 
     async function startCameraScanner() {
@@ -2110,6 +2300,8 @@
         code: 'OSA-TEST',
         receiptNo: '',
         branchId: state.branches[0]?.id || 'br-october',
+        category: 'المدارس',
+        schoolLevel: 'Level 1 - Star | A',
         remainingSessions: 2,
         paid: 500,
         coachNote: ''
@@ -2123,6 +2315,8 @@
         swimmer_code: sampleSw.code,
         receipt_no: sampleSw.receiptNo || '',
         parent_phone: sampleSw.phone || '201000000000',
+        category: sampleSw.category || 'المدارس',
+        school_level: sampleSw.schoolLevel || '',
         branch: getBranchName(sampleSw.branchId),
         remaining_sessions: sampleSw.remainingSessions,
         paid_amount: sampleSw.paid || 0,
@@ -2297,6 +2491,7 @@
           || s.name.toLowerCase().includes(query)
           || s.code.toLowerCase().includes(query)
           || (s.receiptNo || '').toLowerCase().includes(query)
+          || (s.schoolLevel || '').toLowerCase().includes(query)
           || (s.coachNote || '').toLowerCase().includes(query)
           || getCoachName(s.coachId).toLowerCase().includes(query);
         return matchBranch && matchExpiring && matchQuery;
@@ -2312,6 +2507,9 @@
         const noteHtml = (s.coachNote || '').trim()
           ? `<div class="text-[11px] text-sky-700 font-semibold mt-0.5">📝 ${s.coachNote}</div>`
           : '';
+        const levelBadge = s.category === 'المدارس' && s.schoolLevel
+          ? `<div class="text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-lg mt-1 inline-block">${s.schoolLevel}</div>`
+          : '';
 
         return `
           <tr>
@@ -2322,7 +2520,10 @@
               ${noteHtml}
             </td>
             <td class="p-3 text-xs font-bold text-sky-900">${getCoachName(s.coachId)}</td>
-            <td class="p-3 text-xs">${s.category}</td>
+            <td class="p-3 text-xs">
+              <div class="font-bold">${s.category}</div>
+              ${levelBadge}
+            </td>
             <td class="p-3 text-xs">${s.scheduleId ? getScheduleLabel(s.scheduleId) : '-'}</td>
             <td class="p-3 text-xs">${getBranchName(s.branchId)}</td>
             <td class="p-3 font-mono text-xs" dir="ltr">${s.phone}</td>
@@ -2353,9 +2554,9 @@
     }
 
     function exportSwimmersCSV() {
-      const headers = ['الكود', 'رقم الإيصال', 'الاسم', 'الكابتن', 'القسم', 'الميعاد', 'الفرع', 'رقم ولي الأمر', 'الحصص المتبقية', 'إجمالي الحصص', 'المدفوع', 'ملاحظة الكابتن'];
+      const headers = ['الكود', 'رقم الإيصال', 'الاسم', 'الكابتن', 'القسم', 'Level', 'الميعاد', 'الفرع', 'رقم ولي الأمر', 'الحصص المتبقية', 'إجمالي الحصص', 'المدفوع', 'ملاحظة الكابتن'];
       const rows = state.swimmers.map(s => [
-        s.code, s.receiptNo || '', s.name, getCoachName(s.coachId), s.category, s.scheduleId ? getScheduleLabel(s.scheduleId) : '', getBranchName(s.branchId), s.phone, s.remainingSessions, s.totalSessions, s.paid || 0, s.coachNote || ''
+        s.code, s.receiptNo || '', s.name, getCoachName(s.coachId), s.category, s.schoolLevel || '', s.scheduleId ? getScheduleLabel(s.scheduleId) : '', getBranchName(s.branchId), s.phone, s.remainingSessions, s.totalSessions, s.paid || 0, s.coachNote || ''
       ]);
       downloadCSV('osa-swimmers.csv', headers, rows);
     }
@@ -2369,9 +2570,96 @@
       downloadCSV('osa-attendance.csv', headers, rows);
     }
 
+    /* ===== Magic UI: السلوك ===== */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Number Ticker: يعد بس لما الرقم يتغير
+    function initTicker(el) {
+      let shown = 0;
+      let final = '';
+      let writing = null;
+      let raf = 0;
+      const write = (text) => { writing = text; el.textContent = text; };
+      const run = () => {
+        const text = el.textContent;
+        if (text === writing) return;
+        cancelAnimationFrame(raf);
+        writing = null;
+        const match = text.match(/^([\d,]+)(.*)$/);
+        if (text === final || reduceMotion || !match) { final = text; return; }
+        final = text;
+        const from = shown;
+        const to = Number(match[1].replace(/,/g, ''));
+        shown = to;
+        let start = null;
+        const step = (now) => {
+          start ??= now;
+          const p = Math.min(1, (now - start) / 900);
+          const value = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+          write(p < 1 ? value.toLocaleString('en-US') + match[2] : final);
+          if (p < 1) raf = requestAnimationFrame(step);
+        };
+        write(from.toLocaleString('en-US') + match[2]);
+        raf = requestAnimationFrame(step);
+      };
+      new MutationObserver(run).observe(el, { childList: true });
+      run();
+    }
+
+    // Meteors
+    (() => {
+      const header = document.querySelector('header');
+      for (let i = 0; i < 10; i++) {
+        const m = document.createElement('span');
+        m.className = 'meteor';
+        m.style.left = `${10 + Math.random() * 100}%`;
+        m.style.top = `${Math.random() * 60 - 20}%`;
+        m.style.animationDelay = `${Math.random() * 6}s`;
+        m.style.animationDuration = `${4 + Math.random() * 4}s`;
+        header.appendChild(m);
+      }
+    })();
+
+    // Magic Card (يشتغل كمان على الكروت اللي بتترسم بعدين)
+    let litCard = null;
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target.closest?.('.glass-card') || null;
+      if (litCard && litCard !== card) {
+        litCard.style.removeProperty('--mx');
+        litCard.style.removeProperty('--my');
+      }
+      litCard = card;
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+
+    // Confetti
+    function celebrate() {
+      if (reduceMotion) return;
+      const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#67e8f9', '#f43f5e'];
+      for (let i = 0; i < 70; i++) {
+        const c = document.createElement('span');
+        c.className = 'confetti';
+        c.style.background = colors[i % colors.length];
+        document.body.appendChild(c);
+        const x = (Math.random() - 0.5) * 520;
+        const y = -80 - Math.random() * 260;
+        c.animate([
+          { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 },
+          { transform: `translate(${x}px, ${y}px) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.45 },
+          { transform: `translate(${x * 1.2}px, ${y + 320}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+        ], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.4,1)' }).onfinish = () => c.remove();
+      }
+    }
+
+    ['kpi-swimmers', 'kpi-today', 'kpi-paid', 'kpi-low'].forEach((id) => initTicker(document.getElementById(id)));
+
     initCloudClient();
     syncBranchSelects();
-    syncScheduleSelect();
+    populateSchoolLevelSelect('sw-school-level');
+    handleCategoryChange();
     renderCoachScheduleCheckboxes();
     renderAll();
     if (cloudClient) {
