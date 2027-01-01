@@ -495,7 +495,7 @@
         <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
           <h2 class="text-lg font-extrabold text-slate-900">إعدادات n8n وقوالب الواتساب</h2>
           <p class="text-xs text-slate-500 leading-relaxed">
-            المتغيرات المتاحة داخل القوالب: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{name}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{code}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{branch}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{level}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{remaining}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{paid}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{date}</code>.
+            المتغيرات المتاحة داخل القوالب: <code class="bg-slate-100 px-1.5 py-0.5 rounded">{name}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{code}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{portal_url}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{branch}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{remaining}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{paid}</code>، <code class="bg-slate-100 px-1.5 py-0.5 rounded">{date}</code>.
           </p>
 
           <div>
@@ -505,18 +505,19 @@
           </div>
 
           <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">لينك بوابة السباح</label>
+            <input id="portal-url-input" type="url" dir="ltr" placeholder="https://your-username.github.io/portal/"
+              class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:border-sky-500 text-left" />
+          </div>
+
+          <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">قالب تأكيد الحضور</label>
             <textarea id="tpl-attendance" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه قرب انتهاء الحصص (≤ 2)</label>
-            <textarea id="tpl-low" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">قالب تنبيه عدم تسجيل إيصال</label>
-            <textarea id="tpl-no-receipt" rows="2" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
+            <label class="block text-xs font-bold text-slate-700 mb-1">قالب بوابة السباح (يُرسل مرة واحدة فقط في أول رسالة)</label>
+            <textarea id="tpl-portal" rows="3" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs outline-none focus:border-sky-500"></textarea>
           </div>
 
           <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200/70">
@@ -858,6 +859,7 @@
   <script>
     const STORAGE_KEY = 'osa_academy_v2_11_state';
     const DARK_MODE_KEY = 'osa_admin_dark_mode';
+    const PORTAL_SENT_KEY = 'osa_portal_link_sent_ids';
 
     const SCHOOL_LEVELS = [
       { rank: 1, name: 'Star' },
@@ -871,6 +873,21 @@
       `Level ${lvl.rank} - ${lvl.name} | A`,
       `Level ${lvl.rank} - ${lvl.name} | B`
     ]));
+
+    function loadPortalSentSet() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(PORTAL_SENT_KEY) || '[]');
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function savePortalSentSet(set) {
+      localStorage.setItem(PORTAL_SENT_KEY, JSON.stringify(Array.from(set)));
+    }
+
+    let portalSentSet = loadPortalSentSet();
 
     function populateSchoolLevelSelect(selectId, selectedValue = '') {
       const el = document.getElementById(selectId);
@@ -1006,11 +1023,11 @@
       ],
       automation: {
         webhookUrl: '',
+        portalUrl: '',
         enabled: true,
         templates: {
           attendance: 'تم تسجيل حضور {name} ({code}) في فرع {branch} بتاريخ {date}. الحصص المتبقية: {remaining}.',
-          lowSessions: 'تنبيه: اقترب انتهاء اشتراك {name} في فرع {branch}، يتبقى {remaining} حصص فقط.',
-          noReceipt: 'تنبيه إداري: لا يوجد رقم إيصال مسجل للسباح {name} ({branch}).'
+          portalInvite: 'بوابة السباح الخاصة بـ {name} (الكود: {code}):\n{portal_url}'
         },
         logs: []
       },
@@ -1040,6 +1057,11 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
+        const mergedTemplates = {
+          attendance: defaultState.automation.templates.attendance,
+          portalInvite: defaultState.automation.templates.portalInvite,
+          ...((parsed.automation && parsed.automation.templates) || {})
+        };
         return {
           ...structuredClone(defaultState),
           ...parsed,
@@ -1058,10 +1080,7 @@
           automation: {
             ...structuredClone(defaultState.automation),
             ...(parsed.automation || {}),
-            templates: {
-              ...structuredClone(defaultState.automation.templates),
-              ...((parsed.automation && parsed.automation.templates) || {})
-            }
+            templates: mergedTemplates
           },
           cloud: {
             ...structuredClone(defaultState.cloud),
@@ -1257,7 +1276,7 @@
     }
 
     function exportBackupJSON() {
-      const payload = JSON.stringify(state, null, 2);
+      const payload = JSON.stringify({ ...state, portalSentIds: Array.from(portalSentSet) }, null, 2);
       const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1279,6 +1298,11 @@
           if (!Array.isArray(parsed.branches) || !Array.isArray(parsed.swimmers)) {
             return showToast('ملف النسخة الاحتياطية غير صالح', true);
           }
+          const mergedTemplates = {
+            attendance: defaultState.automation.templates.attendance,
+            portalInvite: defaultState.automation.templates.portalInvite,
+            ...((parsed.automation && parsed.automation.templates) || {})
+          };
           state = {
             ...structuredClone(defaultState),
             ...parsed,
@@ -1292,16 +1316,17 @@
             automation: {
               ...structuredClone(defaultState.automation),
               ...(parsed.automation || {}),
-              templates: {
-                ...structuredClone(defaultState.automation.templates),
-                ...((parsed.automation && parsed.automation.templates) || {})
-              }
+              templates: mergedTemplates
             },
             cloud: {
               ...structuredClone(defaultState.cloud),
               ...(parsed.cloud || {})
             }
           };
+          if (Array.isArray(parsed.portalSentIds)) {
+            portalSentSet = new Set(parsed.portalSentIds);
+            savePortalSentSet(portalSentSet);
+          }
           saveState();
           initCloudClient();
           if (cloudClient) await pushAllLocalToCloud();
@@ -1779,6 +1804,8 @@
 
       state.swimmers = state.swimmers.filter(s => s.id !== swimmerId);
       state.attendance = state.attendance.filter(a => a.swimmerId !== swimmerId);
+      portalSentSet.delete(swimmerId);
+      savePortalSentSet(portalSentSet);
       saveState();
       await deleteSwimmerCloud(swimmerId);
       renderAll();
@@ -2124,9 +2151,11 @@
     }
 
     function formatTemplate(template, sw, dateStr) {
+      const portalUrl = (state.automation.portalUrl || '').trim();
       return (template || '')
         .replaceAll('{name}', sw.name)
         .replaceAll('{code}', sw.code)
+        .replaceAll('{portal_url}', portalUrl)
         .replaceAll('{branch}', getBranchName(sw.branchId))
         .replaceAll('{level}', sw.schoolLevel || '-')
         .replaceAll('{remaining}', String(sw.remainingSessions))
@@ -2134,16 +2163,46 @@
         .replaceAll('{date}', dateStr);
     }
 
-    function buildWhatsAppMessage(sw, dateStr) {
+    function buildWhatsAppMessage(sw, dateStr, markPortalSent = true) {
       const tpls = state.automation.templates;
       let msg = formatTemplate(tpls.attendance, sw, dateStr);
-      if (sw.remainingSessions <= 2) {
-        msg += '\n' + formatTemplate(tpls.lowSessions, sw, dateStr);
-      }
-      if (!(sw.receiptNo || '').trim()) {
-        msg += '\n' + formatTemplate(tpls.noReceipt, sw, dateStr);
+      const alreadySentPortal = portalSentSet.has(sw.id);
+      const portalTpl = (tpls.portalInvite || '').trim();
+
+      if (!alreadySentPortal && portalTpl) {
+        msg += '\n\n' + formatTemplate(portalTpl, sw, dateStr);
+        if (markPortalSent) {
+          portalSentSet.add(sw.id);
+          savePortalSentSet(portalSentSet);
+        }
       }
       return msg.trim();
+    }
+
+    function normalizeWhatsAppPhone(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('01') && digits.length === 11) {
+        return '2' + digits;
+      }
+      return digits;
+    }
+
+    function sendSwimmerWhatsApp(swimmerId) {
+      const sw = getSwimmerById(swimmerId);
+      if (!sw) return;
+      const waPhone = normalizeWhatsAppPhone(sw.phone);
+      if (!waPhone) {
+        return showToast('رقم ولي الأمر غير صحيح أو غير مسجل', true);
+      }
+      const today = new Date().toISOString().split('T')[0];
+      const wasSentBefore = portalSentSet.has(sw.id);
+      const msg = buildWhatsAppMessage(sw, today, true);
+      if (!wasSentBefore) {
+        renderSwimmersTable();
+      }
+      const url = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function handleAttendanceSubmit(e) {
@@ -2193,12 +2252,15 @@
       };
       state.attendance.unshift(attRecord);
 
-      const whatsappMessage = buildWhatsAppMessage(sw, today);
+      const includePortalNow = !portalSentSet.has(sw.id) && Boolean((state.automation.templates.portalInvite || '').trim());
+      const whatsappMessage = buildWhatsAppMessage(sw, today, true);
 
       triggerN8nWebhook({
         event: 'attendance.recorded',
         swimmer_name: sw.name,
         swimmer_code: sw.code,
+        portal_url: (state.automation.portalUrl || '').trim(),
+        portal_link_included: includePortalNow,
         receipt_no: sw.receiptNo || '',
         parent_phone: sw.phone,
         coach_name: getCoachName(sw.coachId),
@@ -2220,7 +2282,7 @@
       feedback.className = 'p-4 rounded-2xl border text-sm bg-emerald-50 border-emerald-200 text-emerald-900';
       feedback.innerHTML = `
         <p class="font-extrabold text-base">تم تسجيل حضور: ${sw.name}</p>
-        <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b></p>
+        <p class="text-xs mt-1">الفرع: <b>${getBranchName(sw.branchId)}</b> • الحصص المتبقية: <b>${sw.remainingSessions}</b> • الوقت: <b>${timeStr}</b>${includePortalNow ? ' • <b>تم إرفاق رسالة البوابة لأول مرة</b>' : ''}</p>
       `;
       showToast(`تم تسجيل حضور ${sw.name}`);
       celebrate();
@@ -2256,10 +2318,10 @@
 
     function saveAutomationSettings() {
       state.automation.webhookUrl = document.getElementById('n8n-webhook-url').value.trim();
+      state.automation.portalUrl = document.getElementById('portal-url-input').value.trim();
       state.automation.enabled = document.getElementById('n8n-enabled').checked;
       state.automation.templates.attendance = document.getElementById('tpl-attendance').value.trim() || defaultState.automation.templates.attendance;
-      state.automation.templates.lowSessions = document.getElementById('tpl-low').value.trim() || defaultState.automation.templates.lowSessions;
-      state.automation.templates.noReceipt = document.getElementById('tpl-no-receipt').value.trim() || defaultState.automation.templates.noReceipt;
+      state.automation.templates.portalInvite = document.getElementById('tpl-portal').value.trim() || defaultState.automation.templates.portalInvite;
       saveState();
       renderAutomationPanel();
       showToast('تم حفظ إعدادات الأتمتة والقوالب');
@@ -2296,6 +2358,7 @@
     function sendTestWebhook() {
       if (!state.automation.webhookUrl) return showToast('أدخل رابط Webhook أولاً', true);
       const sampleSw = state.swimmers[0] || {
+        id: 'sw-test',
         name: 'سباح تجريبي',
         code: 'OSA-TEST',
         receiptNo: '',
@@ -2313,6 +2376,8 @@
         event: 'attendance.test',
         swimmer_name: sampleSw.name,
         swimmer_code: sampleSw.code,
+        portal_url: (state.automation.portalUrl || '').trim(),
+        portal_link_included: !portalSentSet.has(sampleSw.id),
         receipt_no: sampleSw.receiptNo || '',
         parent_phone: sampleSw.phone || '201000000000',
         category: sampleSw.category || 'المدارس',
@@ -2321,7 +2386,7 @@
         remaining_sessions: sampleSw.remainingSessions,
         paid_amount: sampleSw.paid || 0,
         coach_note: sampleSw.coachNote || '',
-        whatsapp_message: buildWhatsAppMessage(sampleSw, today),
+        whatsapp_message: buildWhatsAppMessage(sampleSw, today, false),
         date: today,
         time: new Date().toTimeString().slice(0, 5)
       });
@@ -2372,10 +2437,10 @@
 
     function renderAutomationPanel() {
       document.getElementById('n8n-webhook-url').value = state.automation.webhookUrl || '';
+      document.getElementById('portal-url-input').value = state.automation.portalUrl || '';
       document.getElementById('n8n-enabled').checked = Boolean(state.automation.enabled);
       document.getElementById('tpl-attendance').value = state.automation.templates.attendance;
-      document.getElementById('tpl-low').value = state.automation.templates.lowSessions;
-      document.getElementById('tpl-no-receipt').value = state.automation.templates.noReceipt;
+      document.getElementById('tpl-portal').value = state.automation.templates.portalInvite;
 
       document.getElementById('sb-url').value = state.cloud.url || '';
       document.getElementById('sb-key').value = state.cloud.key || '';
@@ -2510,6 +2575,9 @@
         const levelBadge = s.category === 'المدارس' && s.schoolLevel
           ? `<div class="text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-lg mt-1 inline-block">${s.schoolLevel}</div>`
           : '';
+        const portalSentBadge = portalSentSet.has(s.id)
+          ? `<span class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md">تم إرسال البوابة</span>`
+          : `<span class="text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200 px-2 py-0.5 rounded-md">يرسل البوابة لأول مرة</span>`;
 
         return `
           <tr>
@@ -2530,11 +2598,13 @@
             <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeStyle}">${s.remainingSessions} / ${s.totalSessions}</span></td>
             <td class="p-3 font-extrabold text-xs text-teal-700">${Number(s.paid || 0).toLocaleString()} ج.م</td>
             <td class="p-3">
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="openRenewModal('${s.id}')" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-lg transition">تجديد اشتراك</button>
-                <button onclick="openEditSwimmerModal('${s.id}')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-2.5 py-1 rounded-lg transition">تعديل</button>
-                <button onclick="openQrModal('${s.id}')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold px-2.5 py-1 rounded-lg transition">كارت QR</button>
-                <button onclick="deleteSwimmer('${s.id}')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-2.5 py-1 rounded-lg transition">حذف</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="sendSwimmerWhatsApp('${s.id}')" class="text-[11px] bg-green-600 hover:bg-green-700 text-white font-bold px-2.5 py-1 rounded-lg transition">واتساب</button>
+                <button type="button" onclick="openRenewModal('${s.id}')" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold px-2.5 py-1 rounded-lg transition">تجديد اشتراك</button>
+                <button type="button" onclick="openEditSwimmerModal('${s.id}')" class="text-[11px] bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold px-2.5 py-1 rounded-lg transition">تعديل</button>
+                <button type="button" onclick="openQrModal('${s.id}')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold px-2.5 py-1 rounded-lg transition">كارت QR</button>
+                <button type="button" onclick="deleteSwimmer('${s.id}')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-2.5 py-1 rounded-lg transition">حذف</button>
+                ${portalSentBadge}
               </div>
             </td>
           </tr>
